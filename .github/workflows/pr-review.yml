@@ -1,0 +1,188 @@
+name: PR review
+
+# AI code review, started by hand with a PR number (like a Jenkins "Build with Parameters" job):
+#   Actions → PR review → Run workflow, or: gh workflow run pr-review.yml -f pr_number=42
+# Claude only reads (the code, git, and the GitHub MCP server for the PR and its issue) and returns its findings as
+# JSON; the second job posts them as one PR review of Warnings and Suggestions. Advisory only: never blocks a merge.
+#
+# It runs on the Claude Pro/Max subscription of whoever starts it. Once per person: run `claude setup-token`, send
+# the token privately to the repo owner, who saves it under Settings → Secrets and variables → Actions as
+# CLAUDE_CODE_OAUTH_TOKEN_<GITHUB LOGIN IN CAPITALS>, e.g. CLAUDE_CODE_OAUTH_TOKEN_KERAY535.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+        type: number
+      model:
+        description: Claude model (Haiku uses the least of your usage limit)
+        type: choice
+        default: claude-haiku-5-5
+        options:
+          - claude-haiku-5-5
+          - claude-sonnet-5-5
+          - claude-opus-5-5
+
+permissions: {}
+
+# Starting a review again for the same PR cancels the one still running
+concurrency:
+  group: pr-review-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Claude works with this job's token, which can only read; posting happens in the next job
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    outputs:
+      findings: ${{ steps.claude.outputs.structured_output }}
+      head_sha: ${{ steps.pr.outputs.head_sha }}
+    env:
+      PR_NUMBER: ${{ inputs.pr_number }}
+      STARTED_BY: ${{ github.triggering_actor }}
+    steps:
+      - name: Check the Claude token of ${{ github.triggering_actor }}
+        env:
+          TOKEN: ${{ secrets[format('CLAUDE_CODE_OAUTH_TOKEN_{0}', github.triggering_actor)] }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            name="CLAUDE_CODE_OAUTH_TOKEN_$(echo "$STARTED_BY" | tr '[:lower:]' '[:upper:]')"
+            echo "::error::No Claude token saved for $STARTED_BY. Run 'claude setup-token' and ask the repository owner to save it as the secret $name."
+            exit 1
+          fi
+
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid)
+          state=$(jq -r .state <<<"$info")
+          if [ "$state" != OPEN ]; then
+            echo "::error::PR #$PR_NUMBER is $state; only open pull requests are reviewed."
+            exit 1
+          fi
+          echo "head_sha=$(jq -r .headRefOid <<<"$info")" >> "$GITHUB_OUTPUT"
+
+      # Actions are pinned to full commit SHAs, like in ci.yml (SonarQube rule S7637)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.head_sha }}
+          # Full history, so Claude can diff against main
+          fetch-depth: 0
+          # Keeps the token out of .git/config, where Claude could read it
+          persist-credentials: false
+
+      - name: Review with Claude
+        id: claude
+        uses: anthropics/claude-code-action@38c80c1a32cdbc0c6f34042464a0669d89363dde # v1.0.246
+        with:
+          claude_code_oauth_token: ${{ secrets[format('CLAUDE_CODE_OAUTH_TOKEN_{0}', github.triggering_actor)] }}
+          # The job's read-only token instead of the Claude GitHub App, which is not installed
+          github_token: ${{ github.token }}
+          # The rules live here, in the workflow file from main, so a PR cannot change how it is reviewed
+          prompt: |
+            Review pull request #${{ inputs.pr_number }} of ${{ github.repository }}: Chick'nClick, an idle/clicker
+            game built by a student Scrum team. The repository is checked out at the PR head. You can only read;
+            your JSON result is posted as one PR review by the next job.
+
+            1. Gather context, then stop reading once you understand the change:
+               - the PR (mcp__github__get_pull_request, mcp__github__get_pull_request_files, or
+                 `git diff origin/main...HEAD`);
+               - the linked issue from "Fixes #n" (mcp__github__get_issue): its acceptance criteria are the
+                 requirements. For a task ("Part of PBI-nn (#m)" in its body) also read the PBI #m. If no issue is
+                 linked, say so in the summary;
+               - CLAUDE.md (architecture rules, game rules table);
+               - the design doc section the PR or issue cites (docs/game-design.md, Turkish; it is the source of
+                 truth for every formula, but a GitHub issue wins when they disagree);
+               - every changed file in full and the tests that cover it.
+            2. Report only what SonarQube, ESLint, Prettier, the type checker and the tests cannot catch.
+               - "warning" (fix before merge): a bug or a wrong edge case (0, negative, empty, huge numbers); a
+                 formula that differs from the design doc or the CLAUDE.md rules table; a game formula outside
+                 packages/shared or written twice; game logic that is not pure (React/Phaser/DOM, Math.random() or
+                 Date.now() called directly, mutated state); bigint for egg or XP amounts; a tunable number
+                 hard-coded instead of in a data file; a security problem (secrets, injection, the server trusting
+                 client values without re-checking them); game logic without tests; an unmet acceptance criterion
+                 (name it); a breaking change to the save document or API types.
+               - "suggestion" (fine to merge without): naming, readability, simpler code, a missing test case,
+                 documentation, a small performance gain.
+               - Never report formatting, lint rules, personal taste or praise.
+            3. At most 15 findings, the most important first; an empty list is a valid result. Only report what you
+               verified in the code. Set "line" to a line the PR adds or changes (its number in the new file), or
+               0 for a finding about a whole file. Title: one short sentence. Body: why it matters and what to do,
+               in a few sentences of Markdown. Summary: what the PR does, whether it meets the acceptance
+               criteria, and the main risks, in two to five sentences. Write in plain English.
+          # Read-only tools only; mcp__github__* starts the GitHub MCP server with the read-only token
+          claude_args: >-
+            --model ${{ inputs.model }}
+            --max-turns 25
+            --allowedTools "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(git show:*),mcp__github__get_pull_request,mcp__github__get_pull_request_diff,mcp__github__get_pull_request_files,mcp__github__get_pull_request_reviews,mcp__github__get_issue,mcp__github__get_issue_comments,mcp__github__list_sub_issues"
+            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
+            --json-schema '{"type": "object", "additionalProperties": false, "required": ["summary", "findings"],
+            "properties": {"summary": {"type": "string"}, "findings": {"type": "array", "items": {"type": "object",
+            "additionalProperties": false, "required": ["severity", "file", "line", "title", "body"],
+            "properties": {"severity": {"type": "string", "enum": ["warning", "suggestion"]},
+            "file": {"type": "string"}, "line": {"type": "integer"}, "title": {"type": "string"},
+            "body": {"type": "string"}}}}}}'
+
+  post:
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post the review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          FINDINGS: ${{ needs.review.outputs.findings }}
+          HEAD_SHA: ${{ needs.review.outputs.head_sha }}
+          MODEL: ${{ inputs.model }}
+          STARTED_BY: ${{ github.triggering_actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$FINDINGS" ]; then
+            echo "::error::The review job returned no result."
+            exit 1
+          fi
+          footer="Reviewed commit ${HEAD_SHA:0:7} with $MODEL, started by $STARTED_BY · [run]($RUN_URL). Advisory only: a teammate's approval is still required."
+          # Warnings first, at most 15; every comment starts with its kind
+          lib='
+            def ordered: ([.findings[] | select(.severity == "warning")]
+              + [.findings[] | select(.severity == "suggestion")])[:15];
+            def heading: (if .severity == "warning" then "⚠️ **Warning: " else "💡 **Suggestion: " end) + .title + "**";
+            def counts: if length == 0 then "**No findings**" else
+              (map(select(.severity == "warning")) | length) as $w
+              | "**\($w) warning(s) · \(length - $w) suggestion(s)**" end;
+            def listed: map("#### " + heading + "\n\n`" + .file + "`"
+              + (if .line > 0 then " line \(.line)" else "" end) + "\n\n" + .body) | join("\n\n");
+            def text($extra): ["## 🤖 AI code review", (ordered | counts), .summary, $extra, "---", "<sub>" + $footer + "</sub>"]
+              | map(select(. != "")) | join("\n\n");
+          '
+          # One review: findings on a line become inline comments, whole-file findings go into the body
+          jq --arg footer "$footer" --arg sha "$HEAD_SHA" "$lib"'
+            (ordered | map(select(.line < 1))) as $whole
+            | { commit_id: $sha, event: "COMMENT",
+                body: text(if $whole == [] then "" else "### Findings about whole files\n\n" + ($whole | listed) end),
+                comments: [ordered[] | select(.line >= 1)
+                  | { path: .file, line, side: "RIGHT", body: (heading + "\n\n" + .body) }] }
+          ' <<<"$FINDINGS" > review.json
+          if gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --input review.json > /dev/null; then
+            echo "Review posted on PR #$PR_NUMBER." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # GitHub rejects the whole review when one comment is not on a changed line; keep the findings anyway
+          echo "::warning::GitHub rejected an inline comment; posting every finding as one PR comment instead."
+          jq --arg footer "$footer" "$lib"'
+            { body: text(if ordered == [] then "" else "### Findings\n\n" + (ordered | listed) end) }
+          ' <<<"$FINDINGS" > comment.json
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --input comment.json > /dev/null
+          echo "Review posted as one comment on PR #$PR_NUMBER." | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,4 @@
+# Same line endings on every laptop, so Prettier and diffs agree on Windows, macOS and Linux
+* text=auto eol=lf
+*.png binary
+*.jpg binary

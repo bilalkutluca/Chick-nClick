@@ -1,0 +1,8 @@
+package-lock.json
+dist/
+coverage/
+playwright-report/
+test-results/
+# Docs and backlog are exported from the team doc; keep their formatting as-is
+*.md
+backlog.json

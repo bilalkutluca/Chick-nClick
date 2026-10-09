@@ -1,0 +1,1247 @@
+{
+  "project": "Chick'nClick",
+  "github": {
+    "repo": "bedirhan20/chicken-farm",
+    "project": 3
+  },
+  "designDoc": "docs/game-design.md",
+  "sprints": [
+    {
+      "name": "Sprint 1",
+      "start": "2026-10-05",
+      "end": "2026-10-18",
+      "goal": "Görev 1: shared formulas, balance simulation, save schema and API contract, hosting, playable prototype and first playtest"
+    },
+    {
+      "name": "Sprint 2",
+      "start": "2026-10-19",
+      "end": "2026-11-01",
+      "goal": "Görev 2: core mechanics (client group) · Görev 3: production server, accounts and cloud save (server group)"
+    },
+    {
+      "name": "Sprint 3",
+      "start": "2026-11-02",
+      "end": "2026-11-15",
+      "goal": "Görev 2: upgrades, player level, prestige, feeds · Görev 3: offline earnings, cheat checks, leaderboard, friends, client integration"
+    },
+    {
+      "name": "Sprint 4",
+      "start": "2026-11-16",
+      "end": "2026-11-29",
+      "goal": "Görev 4: layouts, Phaser coop and clicker ring, level visuals, popups, achievements, hints, sound, PWA"
+    },
+    {
+      "name": "Sprint 5",
+      "start": "2026-11-30",
+      "end": "2026-12-13",
+      "goal": "Görev 5: end-to-end tests, playtests, phone readability, release and final presentation"
+    },
+    {
+      "name": "Sprint 6",
+      "start": "2026-12-14",
+      "end": "2026-12-27",
+      "goal": "Buffer: fixes and anything that slipped"
+    }
+  ],
+  "labels": [
+    "epic",
+    "pbi",
+    "task",
+    "bug",
+    "old-plan",
+    "priority:must",
+    "priority:should",
+    "priority:could",
+    "area:shared",
+    "area:client",
+    "area:ui",
+    "area:server",
+    "area:devops",
+    "area:design",
+    "area:docs"
+  ],
+  "epics": [
+    {
+      "id": "Epic 1",
+      "title": "Planning, balance simulation and prototype",
+      "description": "Görev 1 (~2 weeks): the shared formula module with unit tests, the balance simulation, the final save schema and API contract, hosting and domain, repo and branch rules, the team split, and a playable prototype tested by 3–5 players.",
+      "doc": [
+        "8"
+      ]
+    },
+    {
+      "id": "Epic 2",
+      "title": "Game mechanics",
+      "description": "Görev 2 (~3 weeks, client group): clicking, combo, critical hits and double clicks, chickens and auto-clickers, ×1 / Max buying, manual and automatic merging, permanent upgrades, player level and XP, prestige logic and big numbers; feeds have low priority.",
+      "doc": [
+        "3",
+        "4",
+        "5.1",
+        "8"
+      ]
+    },
+    {
+      "id": "Epic 3",
+      "title": "Server, accounts and social",
+      "description": "Görev 3 (~4 weeks, server group, parallel to Epic 2): production server with HTTPS in week 1, guest / password / Google accounts, password reset, cloud save, offline earnings, cheat checks and flagging, leaderboard, friends (can be cut), privacy texts and account deletion.",
+      "doc": [
+        "5.2",
+        "6",
+        "8"
+      ]
+    },
+    {
+      "id": "Epic 4",
+      "title": "Interface, graphics, prestige and achievements",
+      "description": "Görev 4 (~2 weeks): side and bottom panel layouts, top bar, Phaser coop and clicker ring, level visuals from one base sprite, buttons, critical hit animation, popups, contextual hints, sound and music, settings, PWA and achievements.",
+      "doc": [
+        "1",
+        "8"
+      ]
+    },
+    {
+      "id": "Epic 5",
+      "title": "Testing, release and presentation",
+      "description": "Görev 5 (~2 weeks): end-to-end tests, playtests with other students, phone readability of 50 chickens, flag log review, bug fixing, release and the final presentation.",
+      "doc": [
+        "8"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "PBI-00",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Translate the design document into English so that everyone in the team and Claude Code can work from the same text",
+      "short_title": "Update Requirement Documentation",
+      "area": "docs",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "docs/game-design.en.md is a complete English version of docs/game-design.md with the same sections and numbering",
+        "A teammate has reviewed the translation"
+      ],
+      "doc": [
+        "1",
+        "9"
+      ]
+    },
+    {
+      "id": "PBI-01",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Write the production, price and merge formulas once in packages/shared, with unit tests, so that client, server and simulation use the same code",
+      "short_title": "Shared formulas: production, prices, merge, capacity",
+      "area": "shared",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Click value T = Σ 4^(L−1) × prestige multiplier, manual click yield (combo, feed, critical hit, double click) and auto-click yield, with the random function passed in",
+        "Price = ⌈base × (1 + n)²⌉ (chicken base ~4.35, clicker base 10× the chicken's); Max computes how many can be bought with a loop or binary search",
+        "Merge 3 → 1, fixed 50 coop slots and 25 clicker slots, 10 chicken levels and 5 clicker levels",
+        "Unit tests reproduce the tables in §3.3 and §3.7; the ESLint purity rules (no Math.random or Date.now) also apply to packages/shared"
+      ],
+      "doc": [
+        "3.1",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7"
+      ]
+    },
+    {
+      "id": "PBI-02",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Write the progression formulas in packages/shared with unit tests: XP and player level, prestige, upgrade costs, offline earnings, combo and feed prices",
+      "short_title": "Shared formulas: XP, level, prestige, upgrades, offline, combo, feeds",
+      "area": "shared",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Player level: the next level needs 1,000 × 3^(L−1) total XP and level L rewards 2^(L−1) golden eggs; tests match the §5.1 table",
+        "Prestige points = ⌊10 × √(XP / E_min)⌋ minus the points already taken; prestige multiplier = 1 + 0.1 × points",
+        "Upgrade tier k costs base × 2^(k−1) with a cap; offline earnings = T × (Σ clicker power / interval) × expected critical and double click value × time, up to the time limit",
+        "Combo multiplier = 1 + fill × (cap − 1); feed reference income R = T × (auto-click rate + 5) and feed prices 20 / 80 / 210 s × R"
+      ],
+      "doc": [
+        "3.2",
+        "3.8",
+        "4.1",
+        "4.2",
+        "5.1",
+        "5.2"
+      ]
+    },
+    {
+      "id": "PBI-03",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Simulate the game economy with the shared formulas and set the coefficients the design doc leaves open",
+      "short_title": "Balance simulation",
+      "area": "design",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The simulation imports packages/shared, models a player who clicks at a fixed rate and buys smartly, and limits manual merge presses per second until auto-merge is unlocked",
+        "It reports the time to Level 3–4, to the first prestige and through later rounds, and scans the price base and exponent in small steps",
+        "Every parameter marked 'Belirlenecek' in §7.2 (critical and double click chances, combo speeds and cap, upgrade bases and caps, E_min, auto-merge price) gets a value in a data file, and §7.2 is updated",
+        "Targets are met: first prestige in 60–90 minutes of active play, the next round reaches it in 1/3–1/2 of the previous time, and the coop never locks"
+      ],
+      "doc": [
+        "3.6",
+        "4.2",
+        "7.2"
+      ],
+      "blocked_by": [
+        "PBI-01",
+        "PBI-02"
+      ]
+    },
+    {
+      "id": "PBI-04",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Agree the save document and the client–server API contract before the client and server groups start in parallel",
+      "short_title": "Save schema and API contract",
+      "area": "shared",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The save document with every field in §7.3 is a versioned TypeScript type in packages/shared that client and server import",
+        "docs/api.md lists every endpoint (accounts, save, leaderboard, friends) with request, response and error codes, approved by both groups",
+        "The database storage is decided and written down (e.g. the save as jsonb plus a separate XP column for the leaderboard)"
+      ],
+      "doc": [
+        "6.2",
+        "7.3",
+        "9"
+      ]
+    },
+    {
+      "id": "PBI-05",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Choose the hosting service and buy the domain",
+      "short_title": "Hosting and domain",
+      "area": "devops",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Candidates are compared on HTTPS, Node.js and PostgreSQL support, cost (zero or very low) and whether the server sleeps when idle; the decision is written down in docs/",
+        "Known limits of the current staging are considered: Render's free web service sleeps after 15 minutes and its free PostgreSQL is deleted after 30 days",
+        "The domain is bought and points at the chosen host"
+      ],
+      "doc": [
+        "7",
+        "9"
+      ]
+    },
+    {
+      "id": "PBI-06",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "As a playtester, I want a simple playable prototype without server or graphics so that the team can test the core loop early",
+      "short_title": "Playable prototype (no server, no graphics)",
+      "area": "client",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Clicking, buying Level 1 chickens (×1), one Merge button per row and prestige work in the browser with plain HTML buttons and numbers",
+        "All numbers come from packages/shared and nothing is sent to a server",
+        "It can be played for 20 minutes without errors and shows the time played and the time to the first prestige"
+      ],
+      "doc": [
+        "8"
+      ],
+      "blocked_by": [
+        "PBI-01",
+        "PBI-02"
+      ]
+    },
+    {
+      "id": "PBI-07",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Run the first playtest with the prototype",
+      "short_title": "Prototype playtest",
+      "area": "design",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "3–5 players play for 20 minutes each; the team only watches and takes notes",
+        "The notes cover where players get bored or stuck and how long the first prestige takes",
+        "Results are written to docs/playtests/ and fed back into the simulation and the backlog"
+      ],
+      "doc": [
+        "3.5",
+        "8"
+      ],
+      "blocked_by": [
+        "PBI-06"
+      ]
+    },
+    {
+      "id": "PBI-08",
+      "epic": "Epic 1",
+      "type": "PBI",
+      "title": "Split the 6-person team into the client and server groups and assign the work",
+      "short_title": "Team roles and task assignment",
+      "area": "docs",
+      "sprint": "Sprint 1",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "3 members work on the client (Epic 2) and 3 on the server (Epic 3); the Product Owner and Scrum Master are named",
+        "All 6 members can access the repository and the Project, and every Sprint 1 and Sprint 2 item has an assignee",
+        "Items are estimated with Planning Poker in Sprint Planning"
+      ],
+      "doc": [
+        "8"
+      ]
+    },
+    {
+      "id": "PBI-09",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "Hold the whole game in one state object with a game loop and a local save",
+      "short_title": "Game state, game loop and local save",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The state follows the save document from PBI-04; actions are pure functions (state, ...args) => newState with randomness and time passed in",
+        "The game loop uses real elapsed time, so a slow background tab does not lose auto-clicks",
+        "The game saves in the browser every 15 seconds, when the tab closes and on visibilitychange, and loads on start (the cloud save replaces this in PBI-34)"
+      ],
+      "doc": [
+        "5.2",
+        "6.2",
+        "7.3"
+      ],
+      "blocked_by": [
+        "PBI-04"
+      ]
+    },
+    {
+      "id": "PBI-10",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want big numbers shown as 1.2K, 3.4M, 5.6B, 7.8T and beyond so that they stay readable",
+      "short_title": "Big number display",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "English abbreviations with a decimal point: K, M, B, T, then Qa, Qi, Sx, Sp, Oc, No, Dc",
+        "Never shows '7800T'; unit tests cover every boundary",
+        "Used everywhere an amount is shown"
+      ],
+      "doc": [
+        "1",
+        "7.1"
+      ]
+    },
+    {
+      "id": "PBI-11",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want every tap on the coop to earn eggs from all my chickens, with a chance of critical hits and double clicks",
+      "short_title": "Manual clicking, critical hit and double click",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "A manual click earns T × combo × feed multiplier; a critical hit multiplies it by the critical multiplier and a double click counts it twice, both rolled separately",
+        "More than 20 manual clicks per second are not counted",
+        "Every egg earned also counts as XP, and a round starts with one Level 1 chicken so a click never earns 0 eggs"
+      ],
+      "doc": [
+        "3.1"
+      ],
+      "blocked_by": [
+        "PBI-09"
+      ]
+    },
+    {
+      "id": "PBI-12",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want a combo bar that rewards fast clicking",
+      "short_title": "Combo bar",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Each manual click fills the bar by a fixed amount and the bar drains at a fixed rate without clicks; both values come from the simulation",
+        "Multiplier = 1 + fill × (cap − 1), with a 2x cap at the start",
+        "The combo applies only to manual clicks, not to auto-clicks or offline earnings"
+      ],
+      "doc": [
+        "3.2"
+      ],
+      "blocked_by": [
+        "PBI-11"
+      ]
+    },
+    {
+      "id": "PBI-13",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want to buy Level 1 chickens one at a time or as many as I can afford",
+      "short_title": "Buy Level 1 chickens with ×1 and Max",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Price = ⌈base × (1 + n)²⌉ where n counts this round's purchases, shown inside the button ('Buy ×1 · 1.2K')",
+        "Max buys as many as the eggs and free slots allow and shows the count ('Max · 38'); there is no automatic buying",
+        "The coop holds 50 chickens and buying stops when it is full"
+      ],
+      "doc": [
+        "3.3",
+        "3.4",
+        "3.6"
+      ],
+      "blocked_by": [
+        "PBI-09"
+      ]
+    },
+    {
+      "id": "PBI-14",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want auto-clickers that tap the coop for me",
+      "short_title": "Auto-clickers",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Level 1 clickers are bought with ×1 and Max at 10× the chicken base price and live in 25 fixed slots, separate from the coop",
+        "5 levels with power 4^(L−1); each clicker clicks every 10 seconds and earns T × power × feed multiplier, without combo",
+        "Clickers use their own critical hit and double click chances"
+      ],
+      "doc": [
+        "3.7"
+      ],
+      "blocked_by": [
+        "PBI-13"
+      ]
+    },
+    {
+      "id": "PBI-15",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want to merge 3 chickens or clickers of a level into 1 of the next level from that level's row",
+      "short_title": "Manual merge per row, locked next-level row",
+      "area": "client",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Each row from Level 2 up has a Merge button that is enabled with at least 3 units of the level below; one press merges one triple, costs nothing and frees 2 slots",
+        "Only the levels reached this round and one locked '?' row are shown; merging into the locked row reveals the level and adds a new locked row",
+        "It works the same for chickens (10 levels) and auto-clickers (5 levels); after prestige the list is back to Level 1 and a locked Level 2"
+      ],
+      "doc": [
+        "1",
+        "3.5"
+      ],
+      "blocked_by": [
+        "PBI-13",
+        "PBI-14"
+      ]
+    },
+    {
+      "id": "PBI-16",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want a player level that grows with every egg and rewards me with golden eggs",
+      "short_title": "Player level, XP and golden-egg rewards",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "XP = all eggs ever earned, offline earnings included; level L+1 needs 1,000 × 3^(L−1) XP",
+        "Reaching level L gives 2^(L−1) golden eggs, also while offline",
+        "Golden eggs come only from level and achievement rewards, never from clicks; level and XP survive prestige"
+      ],
+      "doc": [
+        "2",
+        "5.1"
+      ],
+      "blocked_by": [
+        "PBI-11"
+      ]
+    },
+    {
+      "id": "PBI-17",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want to spend golden eggs on permanent upgrades",
+      "short_title": "Permanent upgrades",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The 17 upgrades are defined in a data file with base price, cap and area; tier k costs base × 2^(k−1) golden eggs",
+        "Manual and clicker critical chance, critical multiplier and double click chance, the combo cap (+0.1x per tier) and the clicker interval (10 s → 5 s) take effect immediately",
+        "Upgrades survive prestige"
+      ],
+      "doc": [
+        "4.1"
+      ],
+      "blocked_by": [
+        "PBI-16"
+      ]
+    },
+    {
+      "id": "PBI-18",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want auto-merge upgrades so that later rounds become idle",
+      "short_title": "Auto-merge and Max with auto-merge",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Separate one-tier upgrades for chickens and for clickers; when on, every possible merge runs after each purchase, starting from the lowest level, and counts as a merge",
+        "The Merge buttons of that tab are hidden and the tab title shows 'Auto-Merge on'",
+        "With auto-merge on, Max keeps buying while eggs last (buy, merge, buy again) and is not limited by free slots"
+      ],
+      "doc": [
+        "3.5",
+        "3.6",
+        "4.1"
+      ],
+      "blocked_by": [
+        "PBI-15",
+        "PBI-17"
+      ]
+    },
+    {
+      "id": "PBI-19",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want upgrades that give a chance of 2 units from one purchase or merge and cheaper base prices",
+      "short_title": "2-for-1 chances and price discounts",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Should",
+      "acceptance_criteria": [
+        "Chance of 2 chickens or 2 clickers from one purchase; the extra units do not increase n",
+        "Chance of 2 units from one chicken or clicker merge",
+        "Discount upgrades lower only the base price"
+      ],
+      "doc": [
+        "3.5",
+        "3.6",
+        "4.1"
+      ],
+      "blocked_by": [
+        "PBI-17"
+      ]
+    },
+    {
+      "id": "PBI-20",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want to prestige after reaching a Level 6 chicken to get a permanent bonus",
+      "short_title": "Prestige logic",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Prestige is possible once a Level 6 chicken was reached this round, even if it died later; the button shows '+X points' and is disabled when X is 0",
+        "Points = ⌊10 × √(XP / E_min)⌋ minus the points already taken; multiplier = 1 + 0.1 × total points, included in T",
+        "Prestige resets eggs, chickens (back to one Level 1), clickers, purchase counters and the active feed, and keeps golden eggs, upgrades, level, XP, prestige points and achievements"
+      ],
+      "doc": [
+        "4.2",
+        "4.3"
+      ],
+      "blocked_by": [
+        "PBI-16"
+      ]
+    },
+    {
+      "id": "PBI-21",
+      "epic": "Epic 2",
+      "type": "PBI",
+      "title": "As a player, I want to buy feeds for a 60-second boost and choose how much risk I take",
+      "short_title": "Feeds: Corn, Worm, Mystery Feed",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Could",
+      "acceptance_criteria": [
+        "Corn 20 s × R (2x, 100%), Worm 80 s × R (4x 70%, nothing 30%), Mystery Feed 210 s × R (10x 50%, nothing 35%, a random chicken dies 15%; the last chicken never dies); the odds are shown before buying",
+        "One feed at a time for 60 seconds, then a 3-minute cooldown in real time; feeds do not work offline",
+        "The result comes from a seed stored in the save before it is shown, so reloading the page does not change it"
+      ],
+      "doc": [
+        "3.8"
+      ],
+      "blocked_by": [
+        "PBI-11"
+      ]
+    },
+    {
+      "id": "PBI-22",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "Run the server and the database on the real domain with HTTPS in the first week of Görev 3",
+      "short_title": "Production setup: domain, HTTPS, database, deploy",
+      "area": "devops",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The API and PostgreSQL run on the host chosen in PBI-05, under the domain with HTTPS (needed for the PWA, Google sign-in and secure cookies)",
+        "The Prisma schema and migrations are in the repository; egg and XP columns use double precision or numeric, never bigint",
+        "Merging to main deploys automatically after the ci check passes, and /api/health returns 200"
+      ],
+      "doc": [
+        "7.1",
+        "8"
+      ],
+      "blocked_by": [
+        "PBI-05"
+      ]
+    },
+    {
+      "id": "PBI-23",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a new player, I want to start playing as a guest right away, with my progress saved from the first moment",
+      "short_title": "Guest accounts and a single active session",
+      "area": "server",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The first visit creates a real user ID on the server and stores a session key on the device; there is no login screen",
+        "Opening the game issues a new session key and invalidates the old one; the old device's next save is rejected with an 'opened on another device' response",
+        "Guest accounts do not appear on the leaderboard and cannot add friends"
+      ],
+      "doc": [
+        "6.1",
+        "6.2"
+      ],
+      "blocked_by": [
+        "PBI-22"
+      ]
+    },
+    {
+      "id": "PBI-24",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want my game saved in the cloud so that I can continue on another device",
+      "short_title": "Versioned cloud save and load",
+      "area": "server",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Save and load endpoints follow the PBI-04 contract, and the server writes the save time",
+        "Every save has a version number; a save that is not based on the latest version is rejected",
+        "Saving every 15 seconds works for several players at once"
+      ],
+      "doc": [
+        "6.2",
+        "7.3"
+      ],
+      "blocked_by": [
+        "PBI-04",
+        "PBI-23"
+      ]
+    },
+    {
+      "id": "PBI-25",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want to sign up and log in with my email or username and a password",
+      "short_title": "Password sign-up and login",
+      "area": "server",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Email is required for password accounts, and passwords are stored only as bcrypt hashes",
+        "Usernames have 3–16 characters (a–z, 0–9, underscore), are unique ignoring case and pass a simple profanity list",
+        "Login works with either the email or the username"
+      ],
+      "doc": [
+        "6.1"
+      ],
+      "blocked_by": [
+        "PBI-23"
+      ]
+    },
+    {
+      "id": "PBI-26",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want to sign in with Google",
+      "short_title": "Google sign-in",
+      "area": "server",
+      "sprint": "Sprint 2",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Google OAuth is configured for the production domain",
+        "A first Google sign-in creates an account with a chosen username; later sign-ins log in",
+        "Only the Google account ID is stored"
+      ],
+      "doc": [
+        "6.1",
+        "6.5"
+      ],
+      "blocked_by": [
+        "PBI-23"
+      ]
+    },
+    {
+      "id": "PBI-27",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want to reset a forgotten password by email",
+      "short_title": "Password reset by email",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "A reset request sends a one-time, expiring link through a free email service (e.g. Resend or Brevo)",
+        "The link lets the player set a new password; there is no separate email verification at sign-up",
+        "Reset requests are rate limited and do not reveal whether an email address has an account"
+      ],
+      "doc": [
+        "6.1"
+      ],
+      "blocked_by": [
+        "PBI-25"
+      ]
+    },
+    {
+      "id": "PBI-28",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a guest, I want to save my account so that I don't lose my progress",
+      "short_title": "Save a guest account, guest cleanup",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "'Save account' links email + password or Google and a username to the same user ID; no data is copied",
+        "If the email or Google account already has a game, the levels of both saves are shown side by side and the player chooses which to keep",
+        "Guests are reminded at good moments (e.g. the first prestige) that guest accounts without a login for 90 days are deleted, and the cleanup job does that"
+      ],
+      "doc": [
+        "6.1"
+      ],
+      "blocked_by": [
+        "PBI-24",
+        "PBI-25",
+        "PBI-26"
+      ]
+    },
+    {
+      "id": "PBI-29",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want my auto-clickers to earn eggs while I am away",
+      "short_title": "Server-side offline earnings and return summary",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The server computes T × (Σ clicker power / interval) × expected critical and double click value × time, measured from the server timestamp of the last save; changing the device clock has no effect",
+        "The limit is 4 hours, raised by the upgrade up to 12 hours; combo and feeds do not apply; the eggs count as XP and level rewards are given",
+        "Loading the save returns the amount for the 'While you were away' summary"
+      ],
+      "doc": [
+        "5.2"
+      ],
+      "blocked_by": [
+        "PBI-24"
+      ]
+    },
+    {
+      "id": "PBI-30",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As the team, we want implausible saves flagged so that cheaters stay off the leaderboard without punishing honest players",
+      "short_title": "Plausibility checks, flagging and log",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Egg growth between two saves is compared with the highest possible gain (T, 20 manual clicks per second, maximum combo, critical and double clicks, 10x feed) with a generous margin (e.g. 2×)",
+        "The golden-egg balance must not exceed level rewards + achievement rewards − upgrades bought, and prestige points must not exceed the value computed from XP",
+        "A save above the limit is accepted; the account is flagged, hidden from both leaderboards, shown a neutral notice with a contact, and the flag is logged"
+      ],
+      "doc": [
+        "6.2"
+      ],
+      "blocked_by": [
+        "PBI-24"
+      ]
+    },
+    {
+      "id": "PBI-31",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want a global leaderboard",
+      "short_title": "Global leaderboard",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Shows the player level and is sorted by total XP, in a single query",
+        "Guest and flagged accounts are not shown",
+        "The endpoint, including the player's own rank, is covered by API tests"
+      ],
+      "doc": [
+        "5.1",
+        "6.3"
+      ],
+      "blocked_by": [
+        "PBI-30"
+      ]
+    },
+    {
+      "id": "PBI-32",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want to add friends and compare my progress with theirs",
+      "short_title": "Friends",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Could",
+      "acceptance_criteria": [
+        "Friend requests by username can be accepted or rejected, friends can be removed, a player has at most 100 friends, and there is no messaging",
+        "A friend's profile shows username, player level, prestige count, highest chicken level and achievement count",
+        "The friends leaderboard uses the global order; flagged accounts are hidden"
+      ],
+      "doc": [
+        "6.4"
+      ],
+      "blocked_by": [
+        "PBI-25"
+      ]
+    },
+    {
+      "id": "PBI-33",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want to know which data is stored about me and to be able to delete my account",
+      "short_title": "Privacy policy, KVKK notice and account deletion",
+      "area": "server",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "A privacy policy and a KVKK notice in plain language are reachable from the menu and from account creation; the course advisor or the university legal office has reviewed them",
+        "After confirmation, 'Delete account' immediately removes the account, saves, friendships and leaderboard entry, and anonymises flag log entries",
+        "Only the username, email (password accounts), Google ID and game data are stored"
+      ],
+      "doc": [
+        "6.5"
+      ],
+      "blocked_by": [
+        "PBI-23"
+      ]
+    },
+    {
+      "id": "PBI-34",
+      "epic": "Epic 3",
+      "type": "PBI",
+      "title": "As a player, I want the game connected to the server so that my progress follows me",
+      "short_title": "Connect the client to the server",
+      "area": "client",
+      "sprint": "Sprint 3",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "On the first visit the client creates a guest and stores the session key; the cloud save replaces the local save loop from PBI-09",
+        "'Opened on another device – continue here' and the save choice when linking an account work end to end",
+        "The game stays playable when the server cannot be reached and syncs when it is back"
+      ],
+      "doc": [
+        "6.1",
+        "6.2"
+      ],
+      "blocked_by": [
+        "PBI-09",
+        "PBI-24"
+      ]
+    },
+    {
+      "id": "PBI-35",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want a screen layout that fits my device",
+      "short_title": "Side and bottom panel layouts, top bar",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Width greater than height gives the side panel layout; otherwise the bottom panel layout with tabs at the bottom and safe-area padding",
+        "The top bar shows eggs and income per second, golden eggs, player level with XP bar, the prestige icon (highlighted when prestige is possible) and the menu icon; on phones it uses two lines",
+        "The combo bar sits next to the ring: vertical in the side layout, horizontal under the ring in the bottom layout"
+      ],
+      "doc": [
+        "1"
+      ]
+    },
+    {
+      "id": "PBI-36",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want to see my chickens in a fenced coop that I can tap",
+      "short_title": "Phaser coop scene and chicken placement",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The coop is a square, fenced tap area drawn with Phaser and is the largest element on the screen",
+        "The placement of up to 50 chickens is decided (rows, free layout or wandering) and implemented",
+        "Pixel art renders sharp, and taps reach the click logic with mouse and touch"
+      ],
+      "doc": [
+        "1",
+        "3.4"
+      ],
+      "blocked_by": [
+        "PBI-35"
+      ]
+    },
+    {
+      "id": "PBI-37",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want each chicken and clicker level to look different, even on a phone",
+      "short_title": "Level visuals from one base sprite",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "All 10 chicken levels come from one base sprite, tinted in code, with size and an accessory (bow at Level 4, hat at Level 7, crown at Level 10); clickers use the same method",
+        "Levels can be told apart at about 28–30 px per chicken (the coop is about 220 px wide on a 380 px phone)",
+        "Art sources and licences are listed in the repository"
+      ],
+      "doc": [
+        "1",
+        "3.3"
+      ]
+    },
+    {
+      "id": "PBI-38",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want to see my auto-clickers working around the coop",
+      "short_title": "Clicker ring",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "25 slots are evenly spaced on a circle around the coop and face it; empty slots are faded",
+        "A clicker plays a short hit animation towards the coop when it clicks",
+        "Tapping a clicker opens the Clickers tab"
+      ],
+      "doc": [
+        "1"
+      ],
+      "blocked_by": [
+        "PBI-36"
+      ]
+    },
+    {
+      "id": "PBI-39",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want Chickens, Clickers and Upgrades tabs to buy, merge and upgrade",
+      "short_title": "Panel tabs with Buy ×1, Max, Merge and locked rows",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Chickens and Clickers tabs have one row per level with image, level and count; the Level 1 row has 'Buy ×1 · price' and 'Max · count', rows from Level 2 have Merge; the tab title shows coop (34/50) or slot (18/25) usage and the clicker interval",
+        "Revealing a locked '?' row feels like a small reward; the 'Auto-Merge on' label replaces the Merge buttons when auto-merge is active",
+        "The Upgrades tab is a scrollable list grouped by area with the golden-egg balance on top"
+      ],
+      "doc": [
+        "1"
+      ],
+      "blocked_by": [
+        "PBI-35",
+        "PBI-15",
+        "PBI-18"
+      ]
+    },
+    {
+      "id": "PBI-40",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want visual feedback for the combo, critical hits and feeds",
+      "short_title": "Combo bar, critical hit burst, feed button and window",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The combo bar shows its fill and multiplier",
+        "A critical hit shows a golden, sparkling egg burst",
+        "The feed button in a corner outside the ring shows the remaining time or cooldown, glows when ready and opens a small window with the three feeds and their odds (cut together with PBI-21 if needed)"
+      ],
+      "doc": [
+        "1",
+        "3.1",
+        "3.8"
+      ],
+      "blocked_by": [
+        "PBI-35",
+        "PBI-12"
+      ]
+    },
+    {
+      "id": "PBI-41",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want clear popups at the important moments",
+      "short_title": "Popups",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "'While you were away you earned X eggs' summary, prestige confirmation (points to gain, what resets and what prestige is) and 'Opened on another device – continue here'",
+        "Flag notice in non-accusing language with a contact, and the feed choice window",
+        "The guest reminder appears as a thin strip under the top bar"
+      ],
+      "doc": [
+        "1",
+        "4.2",
+        "6.2"
+      ],
+      "blocked_by": [
+        "PBI-35",
+        "PBI-20",
+        "PBI-29"
+      ]
+    },
+    {
+      "id": "PBI-42",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want achievements that reward me with a few golden eggs",
+      "short_title": "Achievements",
+      "area": "client",
+      "sprint": "Sprint 4",
+      "priority": "Should",
+      "acceptance_criteria": [
+        "The 24 achievements of §6.3 are defined in a data file (id, name, condition, difficulty) and reward 2 / 10 / 50 golden eggs",
+        "The save keeps all-time counters (manual clicks, merges including auto-merges, prestiges, highest chicken level); unlocking shows a toast and the list shows locked and unlocked achievements",
+        "The server verifies achievements based on saved values and trusts the client for one-off events"
+      ],
+      "doc": [
+        "6.3"
+      ],
+      "blocked_by": [
+        "PBI-16"
+      ]
+    },
+    {
+      "id": "PBI-43",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want a menu for the screens I rarely use",
+      "short_title": "Menu screens and settings",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The menu opens the leaderboard, friends, achievements, account and settings screens",
+        "Settings: separate on/off for sound effects and music, turn hints off, log in, save account, log out, delete account, privacy policy and KVKK notice",
+        "Settings are stored in the save"
+      ],
+      "doc": [
+        "1"
+      ],
+      "blocked_by": [
+        "PBI-35",
+        "PBI-31",
+        "PBI-42"
+      ]
+    },
+    {
+      "id": "PBI-44",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a new player, I want short hints at the right moment instead of a tutorial",
+      "short_title": "Contextual hints",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Should",
+      "acceptance_criteria": [
+        "The 6 hints of §1: 'Tap the coop', the buy button glow, the first merge, the Clickers tab glow, the golden egg and Upgrades window, and prestige explained in its confirmation",
+        "Each hint is shown once and marked in the save",
+        "Hints can be turned off in the settings"
+      ],
+      "doc": [
+        "1"
+      ],
+      "blocked_by": [
+        "PBI-39"
+      ]
+    },
+    {
+      "id": "PBI-45",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a player, I want sound effects and music that I can turn off separately",
+      "short_title": "Sound effects and music",
+      "area": "ui",
+      "sprint": "Sprint 4",
+      "priority": "Should",
+      "acceptance_criteria": [
+        "Sound effects for click, critical hit, buy, merge and level up, plus background music",
+        "Only clearly free licences (e.g. CC0), with a source and licence list in the repository",
+        "Separate on/off for effects and music; no sound plays before the first user interaction"
+      ],
+      "doc": [
+        "1",
+        "7"
+      ]
+    },
+    {
+      "id": "PBI-46",
+      "epic": "Epic 4",
+      "type": "PBI",
+      "title": "As a phone player, I want to add the game to my home screen like an app",
+      "short_title": "PWA: manifest, service worker, icons",
+      "area": "devops",
+      "sprint": "Sprint 4",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "A web app manifest with name, icons and theme colour makes the game installable on Android and iOS",
+        "A service worker caches the game files so it starts fast, and shows a clear message without a connection",
+        "The game saves on visibilitychange when the app goes to the background"
+      ],
+      "doc": [
+        "5.2",
+        "6.1"
+      ]
+    },
+    {
+      "id": "PBI-47",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Cover the main flows with end-to-end tests",
+      "short_title": "End-to-end tests for the main flows",
+      "area": "client",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Playwright covers guest start → click → buy → merge → prestige, progress kept after reload, the other-device warning and the offline return summary",
+        "The tests run on desktop and phone viewports in CI",
+        "No console errors in Chrome and Firefox"
+      ],
+      "doc": [
+        "8"
+      ]
+    },
+    {
+      "id": "PBI-48",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Let other students play the game and fix what they find",
+      "short_title": "Playtest with other students and fixes",
+      "area": "design",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "At least 5 students from outside the team play on the staging site, and the findings are written down",
+        "Bugs and balance problems become issues, and the Must ones are fixed",
+        "The time to the first prestige is measured against the 60–90 minute target"
+      ],
+      "doc": [
+        "7.2",
+        "8"
+      ]
+    },
+    {
+      "id": "PBI-49",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Check that every chicken level can be told apart on a phone",
+      "short_title": "Phone readability test with 50 chickens",
+      "area": "ui",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "A coop with 50 chickens of mixed levels is shown on a phone about 380 px wide (coop about 220 px)",
+        "3 people who did not make the art name the levels correctly",
+        "Otherwise the level visuals are adjusted and tested again"
+      ],
+      "doc": [
+        "1",
+        "8"
+      ],
+      "blocked_by": [
+        "PBI-37"
+      ]
+    },
+    {
+      "id": "PBI-50",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Review the flag logs from the playtests",
+      "short_title": "Review flag logs",
+      "area": "server",
+      "sprint": "Sprint 5",
+      "priority": "Should",
+      "acceptance_criteria": [
+        "Every flagged save is reviewed and marked as cheating or as a formula error",
+        "Formula errors are fixed in the shared module together with a test",
+        "Accounts flagged by mistake are unflagged"
+      ],
+      "doc": [
+        "6.2",
+        "8"
+      ],
+      "blocked_by": [
+        "PBI-30"
+      ]
+    },
+    {
+      "id": "PBI-51",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Release the game in production",
+      "short_title": "Production release",
+      "area": "devops",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Production runs on the domain with HTTPS and a release tag is created",
+        "A release checklist covers database backups, secrets, privacy texts, the licence list and error monitoring",
+        "A smoke test on desktop and phone passes after the release"
+      ],
+      "doc": [
+        "8"
+      ],
+      "blocked_by": [
+        "PBI-22"
+      ]
+    },
+    {
+      "id": "PBI-52",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Prepare the final presentation and the report",
+      "short_title": "Final presentation and report",
+      "area": "docs",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "A live demo script on the production site that includes a prestige (with a prepared save if needed)",
+        "The report covers requirements, design decisions, architecture, tests, sprint history and lessons learned",
+        "The whole team rehearses the presentation"
+      ],
+      "doc": [
+        "8"
+      ]
+    }
+  ]
+}

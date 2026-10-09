@@ -1,0 +1,38 @@
+{
+  "name": "chicken-farm",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "npm run build -w @chicken-farm/shared",
+    "dev": "concurrently -n shared,api,web -c gray,cyan,yellow \"npm run dev -w @chicken-farm/shared\" \"npm run dev -w @chicken-farm/api\" \"npm run dev -w @chicken-farm/web\"",
+    "build": "npm run build --workspaces",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "vitest run",
+    "test:integration": "npm run test:integration -w @chicken-farm/api",
+    "test:e2e": "npm run test:e2e -w @chicken-farm/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.0",
+    "@vitest/coverage-v8": "^5.0.2",
+    "concurrently": "^10.0.5",
+    "eslint": "^10.11.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.12.0",
+    "prettier": "^3.9.9",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.70.1",
+    "vitest": "^5.0.2"
+  }
+}

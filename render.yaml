@@ -1,0 +1,42 @@
+# Staging on Render (free plan): https://render.com/docs/blueprint-spec
+# Both services deploy from main once the GitHub `ci` check has passed.
+services:
+  - type: web
+    name: chicknclick-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - package-lock.json
+        - tsconfig.base.json
+
+  - type: web
+    name: chicknclick
+    runtime: static
+    buildCommand: npm ci && npm run build -w @chicken-farm/web
+    staticPublishPath: ./apps/web/dist
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/web/**
+        - packages/shared/**
+        - package.json
+        - package-lock.json
+        - tsconfig.base.json
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+    routes:
+      # The game calls /api/... on its own domain; the static site forwards it to the API service.
+      # If Render gives the API a different URL, update the destination.
+      - type: rewrite
+        source: /api/*
+        destination: https://chicknclick-api.onrender.com/api/*

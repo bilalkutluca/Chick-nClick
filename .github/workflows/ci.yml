@@ -1,0 +1,123 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels its older, still-running pipeline
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: chickenfarm_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:test@localhost:5432/chickenfarm_test
+    steps:
+      # Actions are pinned to full commit SHAs (GitHub hardening advice, SonarQube rule S7637): a moved tag
+      # cannot swap in different code. The comment names the version; update both together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so SonarQube can tell new code from old code
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test -- --coverage
+      # Settings in sonar-project.properties; the quality gate result shows up as its own check
+      - name: SonarQube Cloud analysis
+        uses: SonarSource/sonarqube-scan-action@ba9859eae8dd6bd29e412f25ddbbef3d032000f4 # v8.2.2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      - run: npm run build
+      - run: npm run test:integration
+      - name: E2E tests
+        if: github.event_name == 'push'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
+  # Posts the result to the team's Teams chat. Failures are fixed by hand; see the README.
+  notify-teams:
+    needs: ci
+    # Cancelled runs were replaced by a newer push, so they get no message
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Post result to Microsoft Teams
+        # Render deploys main only when every check passes; a Teams outage must not block that
+        continue-on-error: true
+        # User-controlled text (PR title, commit message) only reaches the script through env
+        env:
+          WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          RESULT: ${{ needs.ci.result }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::notice::Secret TEAMS_WEBHOOK_URL is not set, so no Teams message was sent."
+            exit 0
+          fi
+          if [ "$RESULT" = success ]; then
+            title="✅ CI passed"; color=Good
+          else
+            title="❌ CI failed"; color=Attention
+          fi
+          if [ -n "$PR_NUMBER" ]; then
+            what="PR #$PR_NUMBER: $PR_TITLE"
+          else
+            what="Push to $BRANCH: ${COMMIT_MESSAGE%%$'\n'*}"
+          fi
+          jq -n --arg title "$title" --arg color "$color" --arg what "$what" --arg repo "$REPO" \
+            --arg branch "$BRANCH" --arg sha "${SHA:0:7}" --arg actor "$ACTOR" \
+            --arg run "$RUN_URL" --arg pr "$PR_URL" '{
+            type: "message",
+            attachments: [{
+              contentType: "application/vnd.microsoft.card.adaptive",
+              content: {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                type: "AdaptiveCard",
+                version: "1.4",
+                body: [
+                  { type: "TextBlock", text: $title, weight: "Bolder", size: "Medium", color: $color },
+                  { type: "TextBlock", text: $what, wrap: true },
+                  { type: "FactSet", facts: [
+                    { title: "Repository", value: $repo },
+                    { title: "Branch", value: $branch },
+                    { title: "Commit", value: $sha },
+                    { title: "By", value: $actor }
+                  ] }
+                ],
+                actions: ([{ type: "Action.OpenUrl", title: "View pipeline run", url: $run }]
+                  + if $pr != "" then [{ type: "Action.OpenUrl", title: "Open pull request", url: $pr }] else [] end)
+              }
+            }]
+          }' > payload.json
+          curl -fsS --retry 3 -H 'Content-Type: application/json' -d @payload.json "$WEBHOOK_URL"
