@@ -2,14 +2,17 @@
 # `docker compose --profile full up -d`  -> PostgreSQL + API in a container
 services:
   db:
-    image: postgres:16
+    # The major version of the Neon project (ADR 0002); ci uses the same
+    image: postgres:18
     environment:
       POSTGRES_USER: chicken
       POSTGRES_PASSWORD: chicken
       POSTGRES_DB: chickenfarm
     ports: ['5432:5432']
     volumes:
-      - db-data:/var/lib/postgresql/data
+      # From 18 on the image keeps its data under /var/lib/postgresql/<version>. The volume has a new name: the
+      # files PostgreSQL 16 wrote into the old `db-data` cannot be read by 18.
+      - db-data-18:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U chicken -d chickenfarm']
       interval: 5s
@@ -29,4 +32,4 @@ services:
         condition: service_healthy
 
 volumes:
-  db-data:
+  db-data-18:

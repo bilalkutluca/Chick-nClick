@@ -16,5 +16,10 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // The main flows also on a phone and in Firefox (PBI-47)
+    { name: 'phone', testMatch: /main-flows/, use: { ...devices['Pixel 7'] } },
+    { name: 'firefox', testMatch: /main-flows/, use: { ...devices['Desktop Firefox'] } },
+  ],
 });

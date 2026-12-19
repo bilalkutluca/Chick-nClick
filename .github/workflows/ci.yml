@@ -19,7 +19,8 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        # The major version of the Neon project (ADR 0002) and of docker-compose.yml
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: test
           POSTGRES_DB: chickenfarm_test
@@ -49,11 +50,17 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - run: npm run build
+      # The command the container runs on a deploy, here on an empty PostgreSQL: every migration must apply
+      - name: Apply the migrations
+        run: npm run db:deploy -w @chicken-farm/api
+      # Fails when schema.prisma was changed without a new migration
+      - name: Check that the schema matches the migrations
+        run: npm run db:check -w @chicken-farm/api
       - run: npm run test:integration
       - name: E2E tests
         if: github.event_name == 'push'
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
           npm run test:e2e
 
   # Posts the result to the team's Teams chat. Failures are fixed by hand; see the README.

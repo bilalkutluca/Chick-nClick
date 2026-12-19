@@ -1,0 +1,75 @@
+/* The friends window (PBI-32): lists in the tokens of the window kit. The window can be long (100 friends), so it scrolls
+   inside and the buttons stay on the screen, as the leaderboard does. */
+.pfriends__add {
+  display: grid;
+  gap: calc(var(--px) * 3);
+}
+
+.pfriends__add h3,
+.pwin h3 {
+  margin: 0;
+  font-size: var(--font-1x);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.pfriends__field {
+  display: grid;
+  gap: var(--px);
+}
+
+.pfriends__field input {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: var(--inset);
+  color: var(--text);
+  border: var(--px) solid var(--outline);
+  border-radius: 0;
+}
+
+.pfriends__field input:focus-visible {
+  outline: var(--px) dashed var(--gold);
+  outline-offset: var(--px);
+}
+
+.pfriends__ok {
+  margin: 0;
+  color: var(--green);
+}
+
+.pfriends__scroll {
+  /* As tall as the screen allows, with the form, the ribbon and the OK button kept on it (about 170 pixel units) */
+  max-height: clamp(calc(var(--px) * 40), calc(100vh - var(--px) * 170), calc(var(--px) * 160));
+  overflow: auto;
+}
+
+.pfriends__scroll:focus-visible {
+  outline: var(--px) dashed var(--gold);
+}
+
+.pfriends__list {
+  display: grid;
+  gap: calc(var(--px) * 2);
+  margin: calc(var(--px) * 2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pfriends__list li {
+  display: grid;
+  gap: var(--px);
+  padding: calc(var(--px) * 2);
+  background: var(--inset);
+}
+
+.pfriends__name {
+  color: var(--gold);
+}
+
+.pfriends__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 2);
+}

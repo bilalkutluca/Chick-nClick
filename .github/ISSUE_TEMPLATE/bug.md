@@ -1,17 +1,21 @@
 ---
 name: Bug
-about: Something doesn't work as expected
+about: Something doesn't work as expected. Add it under PBI-53 afterwards
+title: '[Issue] '
 labels: bug
 ---
-### What happened
+### Description
+What happens, and what should happen instead.
 
-### What should have happened
-
-### Steps to reproduce
+### Reproduction steps
 1.
 2.
+3.
 
 ### Environment
-- Browser:
-- Staging or local:
+- Where: staging (https://chicknclick.onrender.com) or local, and the commit or the date
+- Browser and device (desktop layout or phone width):
 - Save export (optional):
+
+### Anything else
+Screenshots, console errors, how often it happens.

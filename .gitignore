@@ -5,6 +5,8 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+# The Prisma client is generated from apps/api/prisma/schema.prisma on `npm install`
+apps/api/src/generated/
 
 # Test output
 coverage/

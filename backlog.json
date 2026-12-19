@@ -48,6 +48,7 @@
     "pbi",
     "task",
     "bug",
+    "idea",
     "old-plan",
     "priority:must",
     "priority:should",
@@ -224,15 +225,14 @@
       "id": "PBI-05",
       "epic": "Epic 1",
       "type": "PBI",
-      "title": "Choose the hosting service and buy the domain",
-      "short_title": "Hosting and domain",
+      "title": "Choose the hosting service",
+      "short_title": "Hosting decision",
       "area": "devops",
       "sprint": "Sprint 1",
       "priority": "Must",
       "acceptance_criteria": [
         "Candidates are compared on HTTPS, Node.js and PostgreSQL support, cost (zero or very low) and whether the server sleeps when idle; the decision is written down in docs/",
-        "Known limits of the current staging are considered: Render's free web service sleeps after 15 minutes and its free PostgreSQL is deleted after 30 days",
-        "The domain is bought and points at the chosen host"
+        "Known limits of the current staging are considered: Render's free web service sleeps after 15 minutes and its free PostgreSQL is deleted after 30 days"
       ],
       "doc": [
         "7",
@@ -595,7 +595,7 @@
       "sprint": "Sprint 2",
       "priority": "Must",
       "acceptance_criteria": [
-        "The API and PostgreSQL run on the host chosen in PBI-05, under the domain with HTTPS (needed for the PWA, Google sign-in and secure cookies)",
+        "The API and PostgreSQL run on the hosts chosen in PBI-05 (Render and Neon, docs/decisions/0002-hosting.md) with HTTPS (needed for the PWA, Google sign-in and secure cookies)",
         "The Prisma schema and migrations are in the repository; egg and XP columns use double precision or numeric, never bigint",
         "Merging to main deploys automatically after the ci check passes, and /api/health returns 200"
       ],
@@ -1214,6 +1214,7 @@
       "sprint": "Sprint 5",
       "priority": "Must",
       "acceptance_criteria": [
+        "The domain is bought and points at the game (moved here from PBI-22 on 15.11.2026)",
         "Production runs on the domain with HTTPS and a release tag is created",
         "A release checklist covers database backups, secrets, privacy texts, the licence list and error monitoring",
         "A smoke test on desktop and phone passes after the release"
@@ -1238,6 +1239,60 @@
         "A live demo script on the production site that includes a prestige (with a prepared save if needed)",
         "The report covers requirements, design decisions, architecture, tests, sprint history and lessons learned",
         "The whole team rehearses the presentation"
+      ],
+      "doc": [
+        "8"
+      ]
+    },
+    {
+      "id": "PBI-55",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Test the game and find issues and development ideas",
+      "short_title": "Test the game: find issues and development ideas",
+      "area": "design",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "The team plays the game on staging on a desktop and a phone and goes through the main flows by hand",
+        "Every bug found is a task under PBI-53, written with Description, Reproduction steps and Environment",
+        "Every development idea is a task under PBI-54, with a Description and the reason it helps the player"
+      ],
+      "doc": [
+        "8"
+      ]
+    },
+    {
+      "id": "PBI-53",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Fix the issues found while testing the game",
+      "short_title": "Issues found in testing",
+      "area": "design",
+      "sprint": "Sprint 5",
+      "priority": "Must",
+      "acceptance_criteria": [
+        "Every bug found in a test run, a playtest or by a teammate is a task under this PBI, written with Description, Reproduction steps and Environment",
+        "The PO ranks the tasks: the Must ones are fixed and checked on staging, the others stay open with the decision to wait",
+        "A bug in a game rule gets a unit test that fails without the fix"
+      ],
+      "doc": [
+        "8"
+      ]
+    },
+    {
+      "id": "PBI-54",
+      "epic": "Epic 5",
+      "type": "PBI",
+      "title": "Collect development ideas and build the ones the PO picks",
+      "short_title": "Development ideas",
+      "area": "design",
+      "sprint": "Sprint 5",
+      "priority": "Could",
+      "acceptance_criteria": [
+        "Every idea that comes up while playing or reviewing is a task under this PBI, with a Description and the reason it helps the player, so nothing is lost in chat",
+        "The PO decides which ideas go into Sprint 5 or Sprint 6; the others stay open as the list for later",
+        "An idea that is built follows the normal flow: branch, pull request with tests, review, check on staging"
       ],
       "doc": [
         "8"

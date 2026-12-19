@@ -4,6 +4,7 @@
   "type": "module",
   "workspaces": [
     "packages/shared",
+    "packages/balance-sim",
     "apps/api",
     "apps/web"
   ],
@@ -11,7 +12,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "postinstall": "npm run build -w @chicken-farm/shared",
+    "postinstall": "npm run build -w @chicken-farm/shared && npm run db:generate -w @chicken-farm/api",
     "dev": "concurrently -n shared,api,web -c gray,cyan,yellow \"npm run dev -w @chicken-farm/shared\" \"npm run dev -w @chicken-farm/api\" \"npm run dev -w @chicken-farm/web\"",
     "build": "npm run build --workspaces",
     "lint": "eslint . && prettier --check .",
@@ -24,7 +25,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.0",
-    "@vitest/coverage-v8": "^5.0.2",
+    "@vitest/coverage-v8": "^5.1.0",
     "concurrently": "^10.0.5",
     "eslint": "^10.11.0",
     "eslint-config-prettier": "^10.1.8",
@@ -33,6 +34,6 @@
     "prettier": "^3.9.9",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.1",
-    "vitest": "^5.0.2"
+    "vitest": "^5.1.0"
   }
 }

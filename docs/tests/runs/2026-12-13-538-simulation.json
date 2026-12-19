@@ -1,0 +1,59 @@
+{
+  "command": "simulateRun(DEFAULT_CONFIG, {seed, rounds:28, prestigeGainRatio:1, probeSeconds:0, maxSecondsPerRound:86400})",
+  "results": [
+    {
+      "seed": 1,
+      "completion": {
+        "original": {
+          "seconds": 9738,
+          "round": 5
+        },
+        "expanded": {
+          "seconds": 54786,
+          "round": 24
+        },
+        "originalTierCount": 150,
+        "expandedTierCount": 168
+      },
+      "firstThreeMinutes": [71.8, 45.71666666666667, 25.416666666666668],
+      "completedRounds": 25,
+      "timedOutRound": 26
+    },
+    {
+      "seed": 2,
+      "completion": {
+        "original": {
+          "seconds": 9862,
+          "round": 5
+        },
+        "expanded": {
+          "seconds": 54624,
+          "round": 24
+        },
+        "originalTierCount": 150,
+        "expandedTierCount": 168
+      },
+      "firstThreeMinutes": [72.33333333333333, 44.81666666666667, 25.733333333333334],
+      "completedRounds": 25,
+      "timedOutRound": 26
+    },
+    {
+      "seed": 3,
+      "completion": {
+        "original": {
+          "seconds": 9883,
+          "round": 5
+        },
+        "expanded": {
+          "seconds": 55044,
+          "round": 24
+        },
+        "originalTierCount": 150,
+        "expandedTierCount": 168
+      },
+      "firstThreeMinutes": [71.51666666666667, 44.25, 26.85],
+      "completedRounds": 25,
+      "timedOutRound": 26
+    }
+  ]
+}

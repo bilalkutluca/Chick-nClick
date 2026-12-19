@@ -1,0 +1,47 @@
+/* The menu and the settings (PBI-43), in the tokens of the window kit. */
+.pmenu,
+.paccount-actions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+}
+
+.pmenu .pbtn--wide {
+  justify-content: flex-start;
+  gap: calc(var(--px) * 3);
+}
+
+.psettings {
+  list-style: none;
+  margin: 0 0 calc(var(--px) * 4);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 2);
+}
+
+.psettings__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: var(--inset, rgba(0, 0, 0, 0.25));
+  cursor: pointer;
+}
+
+.psettings__label {
+  flex: 1;
+}
+
+.paccount-actions__who {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.paccount-actions__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--px) * 3);
+}

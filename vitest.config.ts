@@ -9,10 +9,11 @@ export default defineConfig({
       // text for the console, lcov for SonarQube Cloud (coverage/lcov.info)
       reporter: ['text', 'lcov'],
       include: ['apps/*/src/**/*.{ts,tsx}', 'packages/*/src/**/*.ts'],
-      exclude: ['**/*.test.{ts,tsx}', '**/test/**'],
+      exclude: ['**/*.test.{ts,tsx}', '**/test/**', 'apps/api/src/generated/**'],
       thresholds: {
         // NFR-09: game engine coverage must stay >= 80%
         'apps/web/src/engine/**': { lines: 80, functions: 80, branches: 80, statements: 80 },
+        'packages/shared/src/**': { lines: 80, functions: 80, branches: 80, statements: 80 },
       },
     },
   },

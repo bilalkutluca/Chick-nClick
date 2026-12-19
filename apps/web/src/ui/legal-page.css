@@ -1,0 +1,49 @@
+/* The privacy policy and the KVKK notice (PBI-33): plain text in the colors of the app, with room to read on a phone. */
+.legal {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 16px;
+  line-height: 1.55;
+}
+
+.legal__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 8px;
+}
+
+.legal a {
+  color: var(--accent);
+}
+
+.legal h1 {
+  margin: 12px 0 4px;
+  font-size: 1.7rem;
+}
+
+.legal h2 {
+  margin: 28px 0 8px;
+  font-size: 1.15rem;
+}
+
+.legal p,
+.legal ul {
+  margin: 0 0 12px;
+}
+
+.legal li {
+  margin-bottom: 6px;
+}
+
+.legal__meta {
+  color: var(--muted);
+}
+
+/* A draft says so, where it cannot be missed */
+.legal__review {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+}

@@ -1,0 +1,382 @@
+/*
+ * Chick'nClick – pencere ve ek bileşen kiti (v1)
+ * Önce ../ui-tokens.css ve ../buttons/buttons.css yüklenmeli.
+ * Kaynak: Design/06-ui/source/*.pxo  ·  Üretici: Design/06-ui/source/windows.py
+ *
+ *  <div class="pwin pwin--gold" role="dialog" aria-labelledby="t1">
+ *    <h2 class="pwin__ribbon" id="t1"><span class="picon9" style="--i:0"></span>Welcome back!</h2>
+ *    <button class="pwin__close pbtn pbtn--square pbtn--danger" aria-label="Close"><span class="picon" style="--i:9"></span></button>
+ *    ... içerik ...
+ *    <div class="pwin__actions"> düğmeler </div>
+ *  </div>
+ */
+
+/* ---------- arka plan karartma ---------- */
+.poverlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--px) * 12) calc(var(--px) * 8);
+  background: rgb(8 8 10 / 0.7);
+  z-index: 100;
+}
+
+/* ---------- pencere çerçevesi (9-slice 6 6 9 6) ---------- */
+.pwin {
+  --frame: url('slices/win_frame_neutral.png');
+  --ribbon: url('slices/ribbon_neutral.png');
+  --ribbon-fg: #ffffff;
+  --ribbon-sh: #272c35;
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, calc(var(--px) * 184));
+  margin-top: calc(var(--px) * 10);
+  border-style: solid;
+  border-width: calc(var(--px) * 6) calc(var(--px) * 6) calc(var(--px) * 9) calc(var(--px) * 6);
+  border-image: var(--frame) 6 6 9 6 fill / 1 / 0 stretch;
+  padding: calc(var(--px) * 10) calc(var(--px) * 3) calc(var(--px) * 3);
+  image-rendering: pixelated;
+  font-family: var(--pixel-font);
+  font-size: var(--font-1x);
+  line-height: calc(var(--px) * 11);
+  color: var(--text);
+  -webkit-font-smoothing: none;
+}
+.pwin--gold {
+  --frame: url('slices/win_frame_gold.png');
+  --ribbon: url('slices/ribbon_gold.png');
+  --ribbon-fg: #3f1901;
+  --ribbon-sh: #fff7c0;
+}
+.pwin--royal {
+  --frame: url('slices/win_frame_royal.png');
+  --ribbon: url('slices/ribbon_royal.png');
+  --ribbon-sh: #33164f;
+}
+.pwin--danger {
+  --frame: url('slices/win_frame_danger.png');
+  --ribbon: url('slices/ribbon_danger.png');
+  --ribbon-sh: #5a0c14;
+}
+.pwin--primary {
+  --frame: url('slices/win_frame_primary.png');
+  --ribbon: url('slices/ribbon_primary.png');
+  --ribbon-sh: #1b5c45;
+}
+
+/* başlık şeridi (yalnızca yatay uzar: 0 12 0 12) */
+.pwin__ribbon {
+  position: absolute;
+  top: calc(var(--px) * -15);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  box-sizing: border-box;
+  height: calc(var(--px) * 20);
+  min-width: calc(var(--px) * 56);
+  margin: 0;
+  padding: calc(var(--px) * 1) calc(var(--px) * 2) calc(var(--px) * 6);
+  border-style: solid;
+  border-width: 0 calc(var(--px) * 12);
+  border-image: var(--ribbon) 0 12 0 12 fill / 1 / 0 stretch;
+  white-space: nowrap;
+  font: inherit;
+  line-height: var(--cap);
+  text-transform: uppercase;
+  color: var(--ribbon-fg);
+  text-shadow: 0 var(--px) 0 var(--ribbon-sh);
+}
+.pwin__close {
+  position: absolute;
+  top: calc(var(--px) * -11);
+  right: calc(var(--px) * -8);
+}
+.pwin__lead {
+  text-align: center;
+  color: var(--muted);
+  margin: 0 0 calc(var(--px) * 4);
+}
+.pwin__actions {
+  display: flex;
+  gap: calc(var(--px) * 4);
+  margin-top: calc(var(--px) * 6);
+}
+.pwin__actions > * {
+  flex: 1;
+}
+.pwin p {
+  margin: 0 0 calc(var(--px) * 4);
+}
+
+/* ---------- iç kutu (9-slice 3) ---------- */
+.pinset {
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url('slices/inset.png') 3 fill / 1 / 0 stretch;
+  padding: calc(var(--px) * 3) calc(var(--px) * 4);
+  image-rendering: pixelated;
+}
+
+/* ---------- toast (başarım bildirimi) ---------- */
+.ptoast {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+  border-style: solid;
+  border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 7) calc(var(--px) * 5);
+  border-image: url('slices/toast.png') 5 5 7 5 fill / 1 / 0 stretch;
+  padding: 0 calc(var(--px) * 2);
+  image-rendering: pixelated;
+}
+.ptoast__title {
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+/* ---------- misafir hatırlatma şeridi ---------- */
+.pstrip {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  min-height: calc(var(--px) * 18);
+  padding: 0 calc(var(--px) * 1) 0 calc(var(--px) * 3);
+  background: url('slices/strip_guest.png') 0 0 / calc(var(--px) * 12) 100% repeat-x;
+  image-rendering: pixelated;
+  color: #ffe3a8;
+  line-height: var(--cap);
+  white-space: nowrap;
+}
+.pstrip .pbtn {
+  margin-left: auto;
+  height: calc(var(--px) * 16);
+  border-width: calc(var(--px) * 3) calc(var(--px) * 5) calc(var(--px) * 5);
+  border-image-slice: 3 5 5 5 fill;
+}
+
+/* ---------- barlar (kombo / XP / yem süresi) ---------- */
+/* The bars are spans. As inline boxes they ignore width and height, so the fill stayed 0 × 0 everywhere except in
+   the vertical combo bar, which is a flex box (issue #523). */
+.pbar {
+  display: block;
+  box-sizing: border-box;
+  height: calc(var(--px) * 10);
+  border-style: solid;
+  border-width: calc(var(--px) * 2);
+  border-image: url('slices/bar_frame.png') 2 fill / 1 / 0 stretch;
+  padding: 0;
+  image-rendering: pixelated;
+}
+.pbar__fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--value, 0.5) * 100%);
+  background: url('slices/bar_fill_xp.png') 0 0 / calc(var(--px) * 4) 100% repeat-x;
+  image-rendering: pixelated;
+  transition: width 0.15s steps(4);
+}
+.pbar--combo .pbar__fill {
+  background-image: url('slices/bar_fill_combo.png');
+}
+.pbar--combo.is-max .pbar__fill {
+  background-image: url('slices/bar_fill_combo_max.png');
+}
+.pbar--feed .pbar__fill {
+  background-image: url('slices/bar_fill_feed.png');
+}
+/* dikey kombo barı (yatay ekran) */
+.pbar--vertical {
+  width: calc(var(--px) * 10);
+  height: auto;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.pbar--vertical .pbar__fill {
+  width: 100%;
+  height: calc(var(--value, 0.5) * 100%);
+  background-size: 100% calc(var(--px) * 4);
+  background-repeat: repeat-y;
+}
+
+/* ---------- açma/kapama düğmesi ---------- */
+.ptoggle {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  width: calc(var(--px) * 20);
+  height: calc(var(--px) * 12);
+  background: url('slices/toggle_off.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.ptoggle:hover {
+  background-image: url('slices/toggle_off_hover.png');
+}
+.ptoggle:checked {
+  background-image: url('slices/toggle_on.png');
+}
+.ptoggle:checked:hover {
+  background-image: url('slices/toggle_on_hover.png');
+}
+.ptoggle:disabled {
+  background-image: url('slices/toggle_disabled.png');
+  cursor: default;
+}
+.ptoggle:focus-visible {
+  outline: var(--px) dashed #fff3a0;
+  outline-offset: var(--px);
+}
+
+/* ayar satırı */
+.prow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+}
+.prow > :last-child {
+  margin-left: auto;
+}
+
+/* ---------- seçilebilir kart (yem seçimi, yükseltme satırı) ---------- */
+.pcard {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+  border-style: solid;
+  border-width: calc(var(--px) * 4) calc(var(--px) * 4) calc(var(--px) * 5);
+  border-image: url('slices/card_idle.png') 4 4 5 4 fill / 1 / 0 stretch;
+  padding: calc(var(--px) * 1) calc(var(--px) * 2);
+  image-rendering: pixelated;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  background: none;
+}
+button.pcard {
+  cursor: pointer;
+  width: 100%;
+}
+.pcard:hover {
+  border-image-source: url('slices/card_hover.png');
+}
+.pcard[aria-pressed='true'],
+.pcard.is-selected {
+  border-image-source: url('slices/card_selected.png');
+}
+.pcard:disabled,
+.pcard.is-disabled {
+  border-image-source: url('slices/card_disabled.png');
+  color: var(--muted);
+}
+
+/* ---------- metin kutusu ---------- */
+.pinput {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--px) * 18);
+  border-style: solid;
+  border-width: calc(var(--px) * 4);
+  border-image: url('slices/input_idle.png') 4 fill / 1 / 0 stretch;
+  padding: 0 calc(var(--px) * 2);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  line-height: var(--cap);
+  caret-color: var(--gold);
+  image-rendering: pixelated;
+}
+.pinput:focus {
+  outline: none;
+  border-image-source: url('slices/input_focus.png');
+}
+.pinput[aria-invalid='true'] {
+  border-image-source: url('slices/input_error.png');
+}
+
+/* ---------- yükseltme kademeleri ---------- */
+.ppips {
+  display: flex;
+  gap: var(--px);
+}
+.ppips > i {
+  width: calc(var(--px) * 6);
+  height: calc(var(--px) * 6);
+  background: url('slices/pips_empty.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+.ppips > i.on {
+  background-image: url('slices/pips_filled.png');
+}
+.ppips.is-max > i {
+  background-image: url('slices/pips_max.png');
+}
+
+/* ---------- başarım rozeti çerçevesi (20×20) ---------- */
+.pbadge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--px) * 20);
+  height: calc(var(--px) * 20);
+  background: url('slices/badge_easy.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+.pbadge--medium {
+  background-image: url('slices/badge_medium.png');
+}
+.pbadge--hard {
+  background-image: url('slices/badge_hard.png');
+}
+.pbadge--locked {
+  background-image: url('slices/badge_locked.png');
+}
+.pbadge--locked > * {
+  display: none;
+}
+
+/* ---------- 9×9 ikonlar: <span class="picon9" style="--i:4"></span> (sıra: icons_9x9.png)
+   0 moon · 1 warning · 2 flag · 3 gear · 4 trophy · 5 user · 6 crown · 7 music · 8 bulb · 9 check
+   10 worm · 11 mystery · 12 friends · 13 door · 14 trash · 15 arrow · 16 clock · 17 egg · 18 egg_gold
+   19 corn · 20 lock · 21 chick · 22 speaker · 23 close · 24 star · 25 plus · 26 merge */
+.picon9 {
+  display: inline-block;
+  flex: none;
+  width: calc(var(--px) * 9);
+  height: calc(var(--px) * 9);
+  background: url('icons_9x9.png') calc(var(--i, 0) * var(--px) * -9) 0 / calc(var(--px) * 243)
+    calc(var(--px) * 9);
+  image-rendering: pixelated;
+}
+.picon9--x2 {
+  width: calc(var(--px) * 18);
+  height: calc(var(--px) * 18);
+  background-position: calc(var(--i, 0) * var(--px) * -18) 0;
+  background-size: calc(var(--px) * 486) calc(var(--px) * 18);
+}
+
+/* ---------- metin renkleri ---------- */
+.t-muted {
+  color: var(--muted);
+}
+.t-gold {
+  color: var(--gold);
+}
+.t-green {
+  color: var(--green);
+}
+.t-red {
+  color: var(--red);
+}
+.t-purple {
+  color: var(--purple);
+}
+.t-link {
+  color: var(--link);
+}
+.t-big {
+  font-size: var(--font-2x);
+  line-height: calc(var(--px) * 14);
+  text-shadow: 0 calc(var(--px) * 2) 0 var(--outline);
+}

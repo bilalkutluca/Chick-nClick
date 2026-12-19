@@ -1,0 +1,92 @@
+{
+  "frame_size": [43, 44],
+  "fps": 12,
+  "loop": true,
+  "wrist_anchor": [21, 38],
+  "chain": "Each animation's last frame is the next animation's starting pose. 09_pierce_left ends on a relaxed open hand, which closes the loop back to 01_click.",
+  "idle": "Idle frame = the last frame of the most recently played animation (on first launch: the 01_click start pose, a relaxed open hand).",
+  "hit": "hit_frame is the 0-based frame index within the animation; hit_point is the impact point (x, y) in that frame.",
+  "animations": [
+    {
+      "id": "01_click",
+      "name": "Click",
+      "from": 0,
+      "to": 11,
+      "frames": 12,
+      "hit_frame": 5,
+      "hit_point": [15, 12]
+    },
+    {
+      "id": "02_rock",
+      "name": "Rock'n'roll",
+      "from": 12,
+      "to": 23,
+      "frames": 12,
+      "hit_frame": 5,
+      "hit_point": [21, 12]
+    },
+    {
+      "id": "03_flick",
+      "name": "Finger flick",
+      "from": 24,
+      "to": 35,
+      "frames": 12,
+      "hit_frame": 5,
+      "hit_point": [17, 5]
+    },
+    {
+      "id": "04_slap",
+      "name": "Slap",
+      "from": 36,
+      "to": 49,
+      "frames": 14,
+      "hit_frame": 6,
+      "hit_point": [13, 16]
+    },
+    {
+      "id": "05_backhand",
+      "name": "Backhand slap",
+      "from": 50,
+      "to": 62,
+      "frames": 13,
+      "hit_frame": 6,
+      "hit_point": [29, 16]
+    },
+    {
+      "id": "06_punch",
+      "name": "Punch",
+      "from": 63,
+      "to": 72,
+      "frames": 10,
+      "hit_frame": 5,
+      "hit_point": [21, 19]
+    },
+    {
+      "id": "07_overhand",
+      "name": "Overhand punch",
+      "from": 73,
+      "to": 85,
+      "frames": 13,
+      "hit_frame": 6,
+      "hit_point": [21, 16]
+    },
+    {
+      "id": "08_pierce_right",
+      "name": "Right-hand pierce",
+      "from": 86,
+      "to": 99,
+      "frames": 14,
+      "hit_frame": 6,
+      "hit_point": [26, 4]
+    },
+    {
+      "id": "09_pierce_left",
+      "name": "Left-hand pierce",
+      "from": 100,
+      "to": 113,
+      "frames": 14,
+      "hit_frame": 6,
+      "hit_point": [16, 4]
+    }
+  ]
+}

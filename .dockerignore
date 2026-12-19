@@ -5,3 +5,5 @@
 **/test-results
 .git
 .env
+# Generated on npm install inside the image
+apps/api/src/generated

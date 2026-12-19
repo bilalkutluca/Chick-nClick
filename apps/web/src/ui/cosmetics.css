@@ -1,0 +1,77 @@
+/* Original CSS artwork for #539. Shared by thumbnails and the real coop; no downloads or animation. */
+.coop-decoration[data-decoration]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px double var(--decoration-color);
+  box-shadow: inset 0 0 0 4px var(--decoration-shadow);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.coop-decoration[data-decoration='meadow'] {
+  --decoration-color: #a8df83;
+  --decoration-shadow: #395b32;
+}
+
+.coop-decoration[data-decoration='twilight'] {
+  --decoration-color: #e0b6ff;
+  --decoration-shadow: #4f3a73;
+}
+
+.coop-decoration[data-decoration='twilight']::after {
+  border-style: dotted;
+}
+
+.coop-decoration[data-decoration='royal'] {
+  --decoration-color: #ffe18a;
+  --decoration-shadow: #82602c;
+}
+
+.coop-decoration[data-decoration='royal']::after {
+  border-style: ridge;
+}
+
+.cosmetic-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 72px;
+  background: #252525;
+  color: #f1f1f1;
+}
+
+.cosmetic-card {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.cosmetic-card .row__label {
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cosmetic-card .row__actions {
+  margin-left: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.cosmetic-preview img {
+  image-rendering: pixelated;
+}
+
+.cosmetic-card button {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.cosmetic-help {
+  font-size: 0.85em;
+}

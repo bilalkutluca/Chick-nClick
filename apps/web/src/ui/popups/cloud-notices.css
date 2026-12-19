@@ -1,0 +1,27 @@
+/* The server's notices (PBI-34). The windows are the popups of popups.css; "Farm server offline" is a strip under the top
+   bar like the guest reminder, so it never covers the game. */
+
+/* Both strips share the strip row of the game screen's grid */
+.strips {
+  grid-area: strip;
+  min-width: 0;
+}
+
+/* Two classes: this file loads before the kit. The kit's strip art is stretched to the height of the strip, which
+   spoils a text of several lines, so this one is plain. */
+.pstrip.server-strip {
+  margin: 0;
+  white-space: normal;
+  min-width: 0;
+  line-height: calc(var(--px) * 12);
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: var(--content);
+  border-block: var(--px) solid var(--offline);
+  color: var(--text);
+}
+
+.server-strip strong {
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--offline);
+}

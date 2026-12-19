@@ -51,11 +51,11 @@ prestige.
 | Combo | combo = 1 + fill × (cap − 1); cap 2x, +0.1x per upgrade tier; manual clicks only |
 | Auto-clickers | 5 levels, power 4^(L−1); click every 10 s (5 s with upgrades); own critical and double click chances; no combo |
 | Merge | 3 units of level N → 1 of level N+1, free; one Merge button per row (Level 2+), one triple per press |
-| Buying | Only Level 1 chickens and clickers; price = ⌈base × (1 + n)²⌉, n = purchases this round; ×1 and Max buttons; no auto-buy |
+| Buying | Only Level 1 chickens and clickers; price = ⌈base × (1 + n)^2.1⌉ (base 4.5 / 45), n = purchases this round; ×1 and Max buttons; no auto-buy; when full with nothing to merge, Buy takes the fewest Level 1 units that merge and free a place, at once (#526) |
 | Capacity | 50 chickens and 25 auto-clickers, fixed (no capacity upgrades) |
 | Golden eggs | Only from player-level and achievement rewards; spent on 17 permanent upgrades, tier k costs base × 2^(k−1) |
 | XP and player level | XP = every egg ever earned; level L+1 at 1,000 × 3^(L−1) XP; reaching level L gives 2^(L−1) golden eggs |
-| Prestige | Needs a Level 6 chicken this round; points = ⌊10 × √(XP / E_min)⌋ minus points already taken; multiplier 1 + 0.1 × points |
+| Prestige | Needs a Level 6 chicken this round; points = ⌊10 × √(XP / E_min)⌋ minus points already taken; multiplier 1 + 0.075 × points; E_min = 6 × 10^7 |
 | Offline | Computed by the server; auto-clickers only, 100%; limit 4 h, up to 12 h with upgrades |
 | Feeds (low priority) | Corn, Worm, Mystery Feed for 60 s, then a 3-minute cooldown; seeded result |
 | Saving | Every 15 s, on tab close and on `visibilitychange`; one active session per account; versioned saves |
@@ -68,6 +68,10 @@ Values marked "Belirlenecek" in GDD §7.2 come from the balance simulation (PBI-
 - `npm install` – install all workspaces
 - `npm run dev` – web + api in watch mode (`docker compose up -d` first for PostgreSQL)
 - `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:integration`, `npm run test:e2e`, `npm run build`
+- `npm run db:deploy -w @chicken-farm/api` – apply the migrations to the local PostgreSQL (needed for
+  `test:integration`); after changing `apps/api/prisma/schema.prisma`:
+  `npm run db:migrate -w @chicken-farm/api -- --name <what-changed>`, and commit the new migration folder. Never
+  edit a migration that is on `main`
 - `node scripts/github-backlog.mjs --dry-run` – preview syncing `backlog.json` to GitHub (drop `--dry-run` to apply)
 
 ## Workflow conventions

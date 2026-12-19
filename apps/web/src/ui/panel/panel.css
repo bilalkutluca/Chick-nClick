@@ -1,0 +1,230 @@
+/* The panel and its tabs (GDD §1, PBI-39; Design/06-ui/buttons/preview_panel_mockup.png). */
+
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.game[data-layout='side'] .panel {
+  border-left: var(--px) solid #444;
+}
+
+.game[data-layout='bottom'] .panel {
+  border-top: var(--px) solid #444;
+}
+
+.panel__tabs .ptab {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.panel__tabs {
+  display: flex;
+  gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 4) calc(var(--px) * 4) 0;
+  border-bottom: var(--px) solid #444;
+}
+
+/* Phones: the tabs sit at the bottom, above the home bar */
+.game[data-layout='bottom'] .panel__tabs {
+  order: 2;
+  border-top: var(--px) solid #444;
+  border-bottom: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(var(--px) * 4) calc(var(--px) * 6);
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px) * 3);
+  margin: 0 0 calc(var(--px) * 4);
+  font-size: var(--font-1x);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.panel__title > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+
+.panel__area {
+  margin: calc(var(--px) * 6) 0 calc(var(--px) * 2);
+  font-size: var(--font-1x);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+  min-height: calc(var(--px) * 26);
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: #232323;
+  border: var(--px) solid #3a3a3a;
+}
+
+.row__image {
+  display: inline-block;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+/* A locked level shows its outline only, as a dark silhouette (Design list G-27) */
+.row__image.is-silhouette {
+  filter: brightness(0);
+  opacity: 0.8;
+}
+
+.row.is-locked {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.row__label {
+  white-space: nowrap;
+}
+
+.row--upgrade {
+  flex-wrap: nowrap;
+}
+
+.row--upgrade .row__label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--px);
+  min-width: 0;
+  white-space: normal;
+}
+
+.row__actions {
+  display: flex;
+  gap: calc(var(--px) * 3);
+  margin-left: auto;
+}
+
+.row__auto,
+.row__max {
+  white-space: nowrap;
+}
+
+/* The moment a locked row opens: a flash and a few stars (PBI-39 AC 2, Design list G-38) */
+.row.is-revealed {
+  animation: row-reveal 1.2s steps(6) both;
+}
+
+.row.is-revealed .row__image {
+  animation: row-colour 0.6s steps(3) both;
+}
+
+.row.is-revealed::before,
+.row.is-revealed::after {
+  content: '✦';
+  position: absolute;
+  color: var(--gold);
+  pointer-events: none;
+  animation: row-star 1.2s steps(6) both;
+}
+
+.row.is-revealed::before {
+  left: 18%;
+  top: 0;
+}
+
+.row.is-revealed::after {
+  left: 8%;
+  bottom: 0;
+  animation-delay: 0.15s;
+}
+
+@keyframes row-reveal {
+  0% {
+    background: #fff3a0;
+  }
+  100% {
+    background: #232323;
+  }
+}
+
+@keyframes row-colour {
+  0% {
+    filter: brightness(0) drop-shadow(0 0 0 #fff);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+@keyframes row-star {
+  0% {
+    transform: translateY(0) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--px) * -10)) scale(1.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row.is-revealed,
+  .row.is-revealed .row__image,
+  .row.is-revealed::before,
+  .row.is-revealed::after {
+    animation: none;
+  }
+}
+
+/* Contextual hints (PBI-44): a glowing tab, and the tip under the row it is about */
+.ptab.is-glow {
+  animation: ptab-glow 0.8s steps(1) infinite;
+}
+/* A shadow, not the outline: the outline shows keyboard focus */
+@keyframes ptab-glow {
+  0% {
+    color: var(--gold);
+    box-shadow: 0 0 0 var(--px) var(--gold);
+  }
+  50% {
+    box-shadow: none;
+  }
+}
+
+.row__hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptab.is-glow {
+    animation: none;
+    box-shadow: 0 0 0 var(--px) var(--gold);
+  }
+}

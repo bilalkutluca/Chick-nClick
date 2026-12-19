@@ -1,37 +1,26 @@
-import { useEffect, useState } from 'react';
-import chickenSprite from './assets/sprites/chicken-base.png';
-import { getHealth } from './services/apiClient';
-
-type ServerStatus = 'checking' | 'online' | 'offline';
-
-const statusText: Record<ServerStatus, string> = {
-  checking: 'Checking farm server...',
-  online: 'Farm server online',
-  offline: 'Farm server offline',
-};
-
-// Placeholder until the new game (docs/game-design.md) is built; it keeps staging and its health check alive.
+import { browserCloudApi } from './env';
+import { Prototype } from './prototype/Prototype';
+import { PasswordReset } from './PasswordReset';
+import { GameScreen } from './ui/GameScreen';
+import { LegalPage, legalDocumentOf } from './ui/LegalPage';
+import { SpritePreview } from './ui/SpritePreview';
+// Capture once and remove the secret from browser history before rendering or making requests.
+const resetToken = new URLSearchParams(window.location.hash.slice(1)).get('resetToken');
+if (resetToken)
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
 export function App() {
-  const [serverStatus, setServerStatus] = useState<ServerStatus>('checking');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getHealth(controller.signal)
-      .then(() => setServerStatus('online'))
-      .catch(() => {
-        if (!controller.signal.aborted) setServerStatus('offline');
-      });
-    return () => controller.abort();
-  }, []);
-
-  return (
-    <main className="placeholder">
-      <img className="sprite" src={chickenSprite} alt="Chicken" width={128} height={128} />
-      <h1 className="title">Chick&apos;nClick</h1>
-      <p>A new version of the game is being built.</p>
-      <p className={`server server--${serverStatus}`} role="status">
-        {statusText[serverStatus]}
-      </p>
-    </main>
+  if (resetToken) return <PasswordReset token={resetToken} />;
+  const query = new URLSearchParams(window.location.search);
+  // The privacy policy and the KVKK notice (PBI-33)
+  const legal = legalDocumentOf(query.get('page'));
+  if (legal) return <LegalPage document={legal} />;
+  const ui = query.get('ui');
+  if (ui === 'sprites') return <SpritePreview />;
+  // The game screen of Epic 4 is the game. The prototype of PBI-06 (plain tables and buttons) stays at ?ui=prototype
+  // for comparing the rules. Both play on the farm server (PBI-34).
+  return ui === 'prototype' ? (
+    <Prototype cloudApi={browserCloudApi} />
+  ) : (
+    <GameScreen cloudApi={browserCloudApi} />
   );
 }

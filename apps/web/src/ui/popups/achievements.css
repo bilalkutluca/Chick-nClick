@@ -1,0 +1,61 @@
+/* Achievements (PBI-42): the toast at the top of the screen and the list, in the tokens of the window kit. */
+.pachievement-toast {
+  position: fixed;
+  top: calc(var(--px) * 24);
+  left: 50%;
+  z-index: 60;
+  transform: translateX(-50%);
+  width: min(calc(100vw - var(--px) * 8), calc(var(--px) * 180));
+  /* Always there for screen readers; only the toast inside takes taps */
+  pointer-events: none;
+}
+
+.pachievement-toast .ptoast {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  pointer-events: auto;
+}
+
+.pachievement-toast__text,
+.pachievements__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pachievements__scroll {
+  max-height: min(55vh, calc(var(--px) * 170));
+  overflow: auto;
+  margin-bottom: calc(var(--px) * 3);
+}
+
+.pachievements__scroll:focus-visible {
+  outline: var(--px) dashed var(--gold);
+}
+
+.pachievements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pachievements li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  padding: var(--px) 0;
+  border-bottom: var(--px) solid var(--outline);
+}
+
+.pachievements li.is-locked {
+  opacity: 0.7;
+}
+
+.pachievements__name {
+  overflow-wrap: anywhere;
+}

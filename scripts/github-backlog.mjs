@@ -39,6 +39,7 @@ const LABEL_STYLE = {
   pbi: ['0E8A16', 'Product Backlog Item: fits in one sprint, split into tasks in Sprint Planning'],
   task: ['C5DEF5', 'Task inside a PBI, created in Sprint Planning'],
   bug: ['D73A4A', "Something isn't working"],
+  idea: ['FEF2C0', 'An idea to improve the game, collected under PBI-54'],
   'old-plan': ['CCCCCC', 'From the backlog before the October 2026 design doc'],
   'priority:must': ['B60205', 'Core of the game, must be done'],
   'priority:should': ['FBCA04', 'Important, but can be cut'],
@@ -206,8 +207,16 @@ function itemBody(item, epicIssue) {
   ].join('\n');
 }
 
+/**
+ * Whether an issue is the PBI's (or epic's) own: its title starts with the id and goes on with the title. The tasks of
+ * Sprint Planning are titled "PBI-30 · Code Review", so the bare prefix would take a task for its PBI (#501).
+ */
+function isOwnIssue(title, titlePrefix) {
+  return title.startsWith(titlePrefix) && !title.slice(titlePrefix.length).startsWith('·');
+}
+
 async function ensureIssue(issues, titlePrefix, fields) {
-  const existing = issues.find((i) => i.title.startsWith(titlePrefix));
+  const existing = issues.find((i) => isOwnIssue(i.title, titlePrefix));
   if (existing) return existing;
   const created = change(`issue "${fields.title}"`, () =>
     api(`repos/${repo}/issues`, { method: 'POST', body: fields }),

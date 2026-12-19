@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1f1f1f" />
+    <title>Chick'nClick – no connection</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #1f1f1f;
+        color: #f2f2f2;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 22rem;
+        padding: 1.5rem;
+      }
+      img {
+        width: 8rem;
+        image-rendering: pixelated;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.6rem 1.2rem;
+        font: inherit;
+        border: 0;
+        border-radius: 0.4rem;
+        background: #3fbf8f;
+        color: #1f1f1f;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1>No connection</h1>
+      <p>
+        Chick'nClick needs a connection the first time it opens. Connect to the internet and try
+        again; after that the game also starts without one.
+      </p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,8 @@
 package-lock.json
 dist/
+apps/api/src/generated/
+# Written by `prisma migrate dev`; applied migrations are never edited
+apps/api/prisma/migrations/
 coverage/
 playwright-report/
 test-results/

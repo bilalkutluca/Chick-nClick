@@ -1,0 +1,209 @@
+/*
+ * Chick'nClick – piksel buton kiti (v2)
+ * Önce ../ui-tokens.css yüklenmeli (font + --px).
+ * Kaynak: Design/06-ui/source/btn_*.pxo  ·  Üretici: Design/06-ui/source/buttons.py
+ *
+ * Her durum 28×20 px'lik bir PNG (2 px parıltı payı + 24×16 gövde).
+ * 9-slice: üst 5 · sağ 5 · alt 7 · sol 5 sanat pikseli.
+ * Satır kutusu = büyük harf yüksekliği (7 px) → yazı gövdenin yüzüne tam oturur.
+ * Kullanım:  <button class="pbtn pbtn--primary">Buy ×1 · 1.2K</button>
+ *            <button class="pbtn pbtn--merge is-glow">Merge</button>
+ *            <button class="pbtn pbtn--merge" disabled>Merge</button>
+ * Not: metin CSS ile büyük harfe çevrilir. Sayfa lang="tr" ise İngilizce etiketlerde
+ *      'i' → 'İ' olur; düğmeye ya da kapsayıcısına lang="en" verin.
+ */
+.pbtn {
+  --img: url('slices/btn_neutral_idle.png');
+  --img-hover: url('slices/btn_neutral_hover.png');
+  --img-pressed: url('slices/btn_neutral_pressed.png');
+  --img-disabled: url('slices/btn_neutral_disabled.png');
+  --img-glow1: url('slices/btn_neutral_glow1.png');
+  --img-glow2: url('slices/btn_neutral_glow2.png');
+  --fg: #ffffff;
+  --fg-shadow: #272c35;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px) * 2);
+  box-sizing: border-box;
+  height: calc(var(--px) * 20);
+  padding: 0 calc(var(--px) * 3) calc(var(--px) * 1);
+  border-style: solid;
+  border-width: calc(var(--px) * 5) calc(var(--px) * 5) calc(var(--px) * 7) calc(var(--px) * 5);
+  border-image: var(--img) 5 5 7 5 fill / 1 / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
+  color: var(--fg);
+  text-shadow: 0 var(--px) 0 var(--fg-shadow);
+  font-family: var(--pixel-font);
+  font-weight: 400;
+  font-size: var(--font-1x);
+  line-height: var(--cap);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: none;
+}
+.pbtn:hover {
+  border-image-source: var(--img-hover);
+}
+.pbtn:active,
+.pbtn.is-pressed {
+  border-image-source: var(--img-pressed);
+  /* gövde 2 sanat pikseli aşağı iner → yazı da iner */
+  padding-top: calc(var(--px) * 2);
+  padding-bottom: 0;
+}
+.pbtn:focus-visible {
+  outline: var(--px) dashed #fff3a0;
+  outline-offset: calc(var(--px) * -1);
+}
+.pbtn:disabled,
+.pbtn.is-disabled {
+  border-image-source: var(--img-disabled);
+  color: #a8a8a8;
+  text-shadow: 0 var(--px) 0 #3c3c3c;
+  cursor: default;
+  padding: 0 calc(var(--px) * 3) calc(var(--px) * 1);
+}
+.pbtn:disabled .picon,
+.pbtn:disabled .picon9 {
+  filter: grayscale(1) brightness(0.7);
+}
+
+/* İpucu / hazır parıltısı (GDD: "Satın alma düğmesi parlar", "yem düğmesi hafifçe parlar") */
+.pbtn.is-glow:not(:disabled) {
+  animation: pbtn-glow 0.6s steps(1) infinite;
+}
+@keyframes pbtn-glow {
+  0% {
+    border-image-source: var(--img-glow1);
+  }
+  50% {
+    border-image-source: var(--img-glow2);
+  }
+}
+
+/* ---- renk varyantları ---- */
+.pbtn--primary {
+  /* Satın al */
+  --img: url('slices/btn_primary_idle.png');
+  --img-hover: url('slices/btn_primary_hover.png');
+  --img-pressed: url('slices/btn_primary_pressed.png');
+  --img-disabled: url('slices/btn_primary_disabled.png');
+  --img-glow1: url('slices/btn_primary_glow1.png');
+  --img-glow2: url('slices/btn_primary_glow2.png');
+  --fg-shadow: #1b5c45;
+}
+.pbtn--merge {
+  /* Birleştir */
+  --img: url('slices/btn_merge_idle.png');
+  --img-hover: url('slices/btn_merge_hover.png');
+  --img-pressed: url('slices/btn_merge_pressed.png');
+  --img-disabled: url('slices/btn_merge_disabled.png');
+  --img-glow1: url('slices/btn_merge_glow1.png');
+  --img-glow2: url('slices/btn_merge_glow2.png');
+  --fg-shadow: #8a4510;
+}
+.pbtn--gold {
+  /* Maks, altın yumurta işlemleri */
+  --img: url('slices/btn_gold_idle.png');
+  --img-hover: url('slices/btn_gold_hover.png');
+  --img-pressed: url('slices/btn_gold_pressed.png');
+  --img-disabled: url('slices/btn_gold_disabled.png');
+  --img-glow1: url('slices/btn_gold_glow1.png');
+  --img-glow2: url('slices/btn_gold_glow2.png');
+  --fg: #3f1901;
+  --fg-shadow: #fff7c0;
+}
+.pbtn--royal {
+  /* Prestij */
+  --img: url('slices/btn_royal_idle.png');
+  --img-hover: url('slices/btn_royal_hover.png');
+  --img-pressed: url('slices/btn_royal_pressed.png');
+  --img-disabled: url('slices/btn_royal_disabled.png');
+  --img-glow1: url('slices/btn_royal_glow1.png');
+  --img-glow2: url('slices/btn_royal_glow2.png');
+  --fg-shadow: #33164f;
+}
+.pbtn--danger {
+  /* Geri alınamaz işlem, kapat */
+  --img: url('slices/btn_danger_idle.png');
+  --img-hover: url('slices/btn_danger_hover.png');
+  --img-pressed: url('slices/btn_danger_pressed.png');
+  --img-disabled: url('slices/btn_danger_disabled.png');
+  --img-glow1: url('slices/btn_danger_glow1.png');
+  --img-glow2: url('slices/btn_danger_glow2.png');
+  --fg-shadow: #5a0c14;
+}
+/* nötr = varsayılan (Menü, Yem, ikincil işlemler) */
+
+.pbtn--wide {
+  display: flex;
+  width: 100%;
+}
+.pbtn--wide .pbtn__end {
+  margin-left: auto;
+}
+
+/* Kare ikon düğmesi (Menü, ses, kapat) – 20×20. Renk için bir varyantla birlikte kullanın. */
+.pbtn--square {
+  width: calc(var(--px) * 20);
+  padding-left: 0;
+  padding-right: 0;
+  border-width: calc(var(--px) * 5);
+  border-bottom-width: calc(var(--px) * 7);
+  border-image-slice: 5 5 7 5 fill;
+}
+
+/* 7×7 buton ikonları: <span class="picon" style="--i:3"></span>  (sıra: icons_7x7.png)
+   0 egg · 1 egg_gold · 2 plus · 3 merge · 4 lock · 5 corn · 6 menu · 7 chick · 8 speaker · 9 close · 10 clock · 11 star */
+.picon {
+  display: inline-block;
+  flex: none;
+  width: calc(var(--px) * 7);
+  height: calc(var(--px) * 7);
+  background: url('icons_7x7.png') calc(var(--i, 0) * var(--px) * -7) 0 / calc(var(--px) * 84)
+    calc(var(--px) * 7);
+  image-rendering: pixelated;
+}
+
+/* Sekme (Chickens / Clickers / Upgrades) – alttaki panele yapışır */
+.ptab {
+  flex: 1;
+  box-sizing: border-box;
+  height: calc(var(--px) * 18);
+  border-style: solid;
+  border-width: calc(var(--px) * 7) calc(var(--px) * 5) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url('slices/btn_tab_inactive.png') 7 5 2 5 fill / 1 / 0 stretch;
+  image-rendering: pixelated;
+  background: none;
+  padding: 0 0 calc(var(--px) * 2);
+  color: #a8a8a8;
+  text-shadow: 0 var(--px) 0 #3f1901;
+  font-family: var(--pixel-font);
+  font-size: var(--font-1x);
+  line-height: var(--cap);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ptab:hover {
+  border-image-source: url('slices/btn_tab_hover.png');
+}
+.ptab[aria-selected='true'] {
+  border-image: url('slices/btn_tab_active.png') 5 5 2 5 fill / 1 / 0 stretch;
+  border-top-width: calc(var(--px) * 5);
+  height: calc(var(--px) * 18);
+  padding-bottom: calc(var(--px) * 4);
+  color: #f2f2f2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbtn.is-glow:not(:disabled) {
+    animation: none;
+    border-image-source: var(--img-glow1);
+  }
+}

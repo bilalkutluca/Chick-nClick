@@ -1,0 +1,138 @@
+// The database of the API (PostgreSQL): Neon on staging and production, docker compose locally (ADR 0002).
+// Change it only together with a migration: `npm run db:migrate -w @chicken-farm/api -- --name <what-changed>`.
+// The connection string is not here: prisma.config.ts reads DATABASE_URL for the CLI, src/db.ts for the server.
+
+generator client {
+  provider = "prisma-client"
+  // Generated code, not committed; `npm install` and `npm run db:generate` write it
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// An account: a guest at first, permanent once a password or Google is linked (GDD §6.1).
+model User {
+  id               String          @id @default(uuid()) @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Until a password or Google is linked (PBI-28). Guests are left out of the leaderboard and friends (§6.1-5)
+  guest            Boolean         @default(true)
+  /// The only session whose saves are accepted; POST /api/session replaces it (§6.2-1)
+  activeSessionId  String?         @map("active_session_id") @db.Uuid
+  /// The last time the game was opened (POST /api/session), saved (PUT /api/save) or linked; guests unseen for 90
+  /// days are deleted by the cleanup job (§6.1-6)
+  lastSeenAt       DateTime        @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  /// Required for a password account, stored in lower case so it is unique ignoring case (§6.1)
+  email            String?         @unique
+  /// As the player typed it, for display
+  username         String?
+  /// The username in lower case: usernames are unique ignoring case (§6.1)
+  usernameKey      String?         @unique @map("username_key")
+  /// bcrypt hash; the password itself is never stored (§6.1)
+  passwordHash     String?         @map("password_hash")
+  /// The Google account ID (the `sub` of the ID token); nothing else of the Google account is stored (§6.5)
+  googleId         String?         @unique @map("google_id")
+  /// When a save of this account first broke the plausibility rules (GDD §6.2, PBI-30); null while it never did. A
+  /// flagged account is left out of the leaderboards. The team clears it by hand after reading the flag log.
+  flaggedAt        DateTime?       @map("flagged_at") @db.Timestamptz(3)
+  passwordReset    PasswordReset?
+  flagLogs         FlagLog[]
+  requestsSent     FriendRequest[] @relation("RequestsSent")
+  requestsReceived FriendRequest[] @relation("RequestsReceived")
+  friendships      Friendship[]    @relation("Friendships")
+  friendOf         Friendship[]    @relation("FriendOf")
+  deviceKeys       DeviceKey[]
+  save             Save?
+
+  @@index([guest, lastSeenAt])
+  @@map("users")
+}
+
+/// One per device an account is used on: the guest's first device, and every device it logs in on (docs/api.md,
+/// Conventions). Only the SHA-256 of the key in the cookie is stored.
+model DeviceKey {
+  hash      String   @id
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_keys")
+}
+
+/// One save per account (ADR 0001): the whole SaveGame document in `data`, and what the server compares or sorts
+/// by in its own columns.
+model Save {
+  userId  String   @id @map("user_id") @db.Uuid
+  /// 0 when the account is created, +1 on every accepted save (GDD §6.2-2)
+  version Int
+  /// Server time of the last accepted save; offline time is measured from it, never from the device clock (§5.2)
+  savedAt DateTime @map("saved_at") @db.Timestamptz(3)
+  /// The SaveGame document, validated with saveGameSchema before it is written
+  data    Json
+  /// A copy of data.xp for the leaderboard. XP passes 10^18, so it is double precision, never bigint (§7.1)
+  xp      Float
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([xp(sort: Desc)])
+  @@map("saves")
+}
+
+/// One row for each rule a flagged save broke (GDD §6.2-3, §6.2-4). The team reads these to confirm a cheat or to find a
+/// mistake in a formula. The numbers are the only content: no save and no personal data. When the account is deleted
+/// the row stays and loses its user (ON DELETE SET NULL), which is the anonymising of PBI-33.
+model FlagLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// The version the flagged save was stored with
+  saveVersion Int      @map("save_version")
+  /// egg-growth, golden-eggs, prestige-points, achievements or unreadable (Finding['kind'] of packages/shared)
+  reason      String
+  /// What the save claimed and what the rules allowed ({ claimed, allowed, elapsedSeconds })
+  details     Json
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+  @@map("flag_logs")
+}
+
+/// An open friend request (GDD §6.4): from one player to another until the other accepts or declines it. It goes with
+/// either account (ON DELETE CASCADE, §6.5).
+model FriendRequest {
+  id         String   @id @default(uuid()) @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  toUserId   String   @map("to_user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  from       User     @relation("RequestsSent", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to         User     @relation("RequestsReceived", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId])
+  @@index([toUserId])
+  @@map("friend_requests")
+}
+
+/// A friendship is two rows, one for each side, so a player's friends are one index lookup and the limit of 100 (§6.4) is
+/// a count by `user_id`. Both rows go with either account (ON DELETE CASCADE, §6.5).
+model Friendship {
+  userId    String   @map("user_id") @db.Uuid
+  friendId  String   @map("friend_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation("Friendships", fields: [userId], references: [id], onDelete: Cascade)
+  friend    User     @relation("FriendOf", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@id([userId, friendId])
+  @@index([friendId])
+  @@map("friendships")
+}
+
+model PasswordReset {
+  userId    String   @id @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}

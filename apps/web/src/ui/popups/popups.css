@@ -1,0 +1,52 @@
+/* The popups and the guest strip (GDD §1, PBI-41; Design/06-ui/windows/mockups). */
+
+/* No overflow clipping here: the ribbon title sits above the window's frame */
+.popup {
+  max-width: min(calc(100vw - var(--px) * 16), calc(var(--px) * 240));
+}
+
+.popup__big {
+  font-size: var(--font-1x);
+  text-align: center;
+}
+
+.popup__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--px) * 6);
+}
+
+.popup__columns h3 {
+  margin: 0 0 calc(var(--px) * 2);
+  font-size: var(--font-1x);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.popup__columns ul {
+  margin: 0;
+  padding-left: calc(var(--px) * 6);
+}
+
+/* Under the top bar, across the whole screen; the text wraps on narrow screens (two classes: this file loads
+   before the kit) */
+.pstrip.guest-strip {
+  grid-area: strip;
+  margin: 0;
+  white-space: normal;
+  min-width: 0;
+  /* The kit's strip is one line high; wrapped lines need room */
+  line-height: calc(var(--px) * 9);
+  padding-block: calc(var(--px) * 2);
+}
+
+/* The golden-egg window (PBI-44) */
+.popup__egg {
+  display: block;
+  margin: 0 auto calc(var(--px) * 3);
+  image-rendering: pixelated;
+}
+
+.popup__center {
+  text-align: center;
+}

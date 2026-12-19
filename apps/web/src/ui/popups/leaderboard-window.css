@@ -1,0 +1,74 @@
+/* The leaderboard (PBI-31): a table in the tokens of the window kit. The list has up to 100 rows, so it scrolls inside the
+   window and the buttons stay on the screen (found on staging with 38 players: OK was below the viewport). */
+.pboard__scroll {
+  max-height: min(50vh, calc(var(--px) * 160));
+  overflow: auto;
+  margin-bottom: calc(var(--px) * 3);
+}
+
+.pboard__scroll:focus-visible {
+  outline: var(--px) dashed var(--gold);
+}
+
+.pboard thead th {
+  position: sticky;
+  top: 0;
+  background: var(--content);
+}
+
+.pboard {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.pboard th,
+.pboard td {
+  padding: var(--px) calc(var(--px) * 2);
+  text-align: left;
+  font-weight: 400;
+}
+
+.pboard thead th {
+  color: var(--muted);
+  border-bottom: var(--px) solid var(--outline);
+}
+
+.pboard td:first-child,
+.pboard td:nth-child(3),
+.pboard td:nth-child(4) {
+  text-align: right;
+}
+
+.pboard__me {
+  color: var(--gold);
+  background: var(--inset);
+}
+
+.pboard__gap {
+  text-align: center;
+  color: var(--muted);
+}
+
+.pboard__you {
+  color: var(--muted);
+}
+
+/* Everyone / Friends */
+.pboard__tabs {
+  display: flex;
+  gap: calc(var(--px) * 2);
+  margin-bottom: calc(var(--px) * 3);
+}
+
+.pboard__tabs .pbtn[aria-pressed='true'] {
+  filter: brightness(1.4);
+}
+
+/* Wider than the other popups, so the four columns fit with the longest usernames (16 characters) and amounts: the
+   table needs about 242 units, the shared popup width is 184 (issue #522). On a phone the window stays inside the
+   screen and the list scrolls sideways. */
+.pwin.pboard-window {
+  width: min(100%, calc(var(--px) * 264));
+  max-width: min(calc(100vw - var(--px) * 16), calc(var(--px) * 264));
+}

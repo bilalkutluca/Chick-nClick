@@ -1,0 +1,51 @@
+{
+  "note": "Idle shimmer of auto-clicker levels 2 to 5 (Design/02-clickers): while idle, loop the 12 frames whose after matches the last played move; on first launch after = 09_pierce_left. Level 1 has a single idle frame.",
+  "idle_frames_per_loop": 12,
+  "idle_loops": [
+    {
+      "after": "01_click",
+      "from": 0,
+      "to": 11
+    },
+    {
+      "after": "02_rock",
+      "from": 12,
+      "to": 23
+    },
+    {
+      "after": "03_flick",
+      "from": 24,
+      "to": 35
+    },
+    {
+      "after": "04_slap",
+      "from": 36,
+      "to": 47
+    },
+    {
+      "after": "05_backhand",
+      "from": 48,
+      "to": 59
+    },
+    {
+      "after": "06_punch",
+      "from": 60,
+      "to": 71
+    },
+    {
+      "after": "07_overhand",
+      "from": 72,
+      "to": 83
+    },
+    {
+      "after": "08_pierce_right",
+      "from": 84,
+      "to": 95
+    },
+    {
+      "after": "09_pierce_left",
+      "from": 96,
+      "to": 107
+    }
+  ]
+}

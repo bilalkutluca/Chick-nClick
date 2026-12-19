@@ -23,7 +23,7 @@ Oyunun iki düzeni vardır. Hangisinin kullanılacağını tek bir kural belirle
     - **Seviye 2 ve üstündeki her satırın** kendi Birleştir düğmesi vardır ve bu düğme bulunduğu satırın seviyesini üretir. Bir alt seviyeden en az 3 tavuk olduğunda etkinleşir; her basış 3 alt seviye tavuktan o seviyede 1 tavuk üretir. Örneğin kümeste 3 Seviye 1 tavuk olduğunda Seviye 2 satırındaki düğme etkinleşir ve basılınca 1 Seviye 2 tavuk üretilir.
     - Kümes doluluğu (ör. 34/50) sekme başlığında gösterilir.
   - **Tıklayıcı:** Aynı yapıda, 5 satır: Seviye 1 satırı satın alma içindir, Seviye 2–5 satırlarında o seviyeyi üreten Birleştir düğmesi vardır. Yuva doluluğu (ör. 18/25) ve tıklama aralığı sekme başlığında gösterilir.
-  - **Yükseltmeler:** 17 kalıcı yükseltmenin alanlara göre gruplanmış, kaydırılabilir listesi; altın yumurta bakiyesi listenin üstünde.
+  - **Yükseltmeler:** 17 temel kalıcı yükseltme ve 3 geç oyun dalının alanlara göre gruplanmış, kaydırılabilir listesi; altın yumurta bakiyesi listenin üstünde.
   - **Görünen satırlar:** Tavuk ve Tıklayıcı sekmelerinde yalnızca bu turda ulaşılmış seviyeler ve bir sonraki kilitli seviye ("?" ile) gösterilir. Erken oyunda panel kısa kalır ve kaydırma gerekmez. Kilitli satırın da Birleştir düğmesi vardır: bir alt seviyeden 3 birim olduğunda etkinleşir ve basılınca yeni seviyeyi açar; seviyenin görseli ortaya çıkar ve altına yeni bir kilitli satır eklenir. Böylece yeni bir seviyeye ulaşmak küçük bir ödül anına dönüşür. Prestijde liste yeniden Seviye 1 ve kilitli Seviye 2'ye döner.
   - **Otomatik birleştirme açıkken:** O sekmedeki Birleştir düğmeleri gizlenir, satırlar yalnızca adetleri gösterir ve sekme başlığında "Otomatik birleştirme açık" etiketi görünür. Yükseltmenin kendisi Yükseltmeler sekmesindedir.
 
@@ -69,6 +69,12 @@ Oyunun dili İngilizcedir. Bu dokümandaki Türkçe terimlerin oyunda görünece
 
 **Sayı gösterimi:** İngilizce kısaltmalar ve ondalık nokta kullanılır: 1.2K, 3.4M, 5.6B, 7.8T. Tarayıcının biçimlendirmesi (`Intl.NumberFormat`) T'de durup daha büyük sayıları "7800T" diye yazdığı için, bunun üstünde idle oyunlarında yaygın kısaltmalarla devam edilir: Qa, Qi, Sx, Sp, Oc, No, Dc.
 
+- Her kısaltma 1.000'in bir kuvvetinde başlar (K 10³ … Dc 10³³); kısaltmanın önündeki sayı her zaman 1 ile 999,9 arasındadır, yani 7,8 × 10¹⁵ "7.8Qa" olarak yazılır, hiçbir zaman "7800T" olarak yazılmaz.
+- En fazla bir ondalık gösterilir ve sayı her zaman aşağı yuvarlanır; sondaki ".0" yazılmaz: 1.299 → "1.2K", 999.999 → "999.9K", 2.500 → "2.5K", 1.000 → "1K". Aşağı yuvarlama, bakiyenin olduğundan büyük görünmesini ve "1000K" gibi yazımları önler. Aynı kural 1.000'in altında da geçerlidir: 1,75 → "1.7".
+- 10³⁶ ve üstü bilimsel gösterimle, bir ondalıkla ve aşağı yuvarlanarak yazılır: "1.2e36".
+- Prestij çarpanı bir miktar değildir; en fazla üç ondalıkla gösterilir ("×1.75"), 1.000'den itibaren miktar gibi kısaltılır.
+- Kural `packages/shared` içindeki `formatAmount` ve `formatMultiplier` fonksiyonlarındadır; istemcide başka bir sayı biçimlendirmesi kullanılmaz (PBI-10, kararlar #219).
+
 ### Oyun döngüsü
 
 ```mermaid
@@ -89,7 +95,7 @@ flowchart LR
   G --> U["Kalıcı yükseltmeler"]
   U --> K
   B --> P{"Bu turda Seviye 6?"}
-  P -- "evet" --> PR["Prestij: puan XP'den, çarpan 1 + 0,1 × puan"]
+  P -- "evet" --> PR["Prestij: puan XP'den, çarpan 1 + 0,075 × puan"]
   PR --> TUR
 ```
 
@@ -133,9 +139,9 @@ Her tur kümeste 1 Seviye 1 tavukla başlar; böylece tıklama hiçbir zaman 0 y
 ### 3.2 Çarpan barı (kombo)
 
 - Ardışık ve hızlı elle tıklamak barı doldurur ve tıklamalara bir çarpan verir; tıklamayı bırakınca bar düşer.
-- Bar 0 ile 1 arasında bir doluluk değeri tutar. Her elle tıklama barı sabit bir miktar doldurur, tıklama yokken bar sabit bir hızla boşalır. Çarpan doluluğa doğrusal bağlıdır: **kombo = 1 + doluluk × (üst limit − 1).** Dolma miktarını ve boşalma hızını simülasyon belirler.
+- Bar 0 ile 1 arasında bir doluluk değeri tutar. Her elle tıklama barı sabit bir miktar doldurur, tıklama yokken bar sabit bir hızla boşalır. Çarpan doluluğa doğrusal bağlıdır: **kombo = 1 + doluluk × (üst limit − 1).** Dolma miktarı tıklama başına 0,05, boşalma hızı saniyede 0,2'dir (denge simülasyonuyla seçildi, #142).
 - Kombo yalnızca elle tıklamalara uygulanır; otomatik tıklamalarda ve çevrimdışında geçerli değildir.
-- Çarpanın üst limiti başlangıçta 2x'tir; her yükseltme +0,1x ekler. Yükseltmenin bir tavanı vardır (değeri simülasyon belirler).
+- Çarpanın üst limiti başlangıçta 2x'tir; her yükseltme +0,1x ekler. Yükseltmenin tavanı 10 kademedir; üst limit en fazla 3x olur.
 - Yükseltme altın yumurtayla alınır.
 
 ### 3.3 Tavuklar
@@ -163,8 +169,9 @@ Her birleştirme üretimi üçte bir artırır (3 × p → 4 × p) ve kümeste 2
 
 - Kümesin 50 yeri vardır ve bu sayı sabittir; kapasite yükseltmesi yoktur.
 - Kümes görsel olarak kare bir çitle çevrilidir. Yer sayısının tam kare olması gerekmez; tavukların çitin içindeki yerleşimi (düzenli sıralar, serbest dağılım ya da dolaşan tavuklar) Görev 4'teki arayüz tasarımında belirlenecek.
-- Kümes dolunca yeni tavuk satın alınamaz; yer açmak için birleştirme gerekir.
+- Kümes dolunca tek tavuk satın alınamaz; yer açmak için birleştirme gerekir.
 - **Kilitlenme kuralı:** Kapasite, her seviyeden 2 tavuk tutulduğunda dolacak kadar küçük olursa hiçbir birleştirme yapılamaz ve oyun kilitlenir. Bu yüzden kapasite en az 2 × 10 + 1 = 21 olmalıdır; 50 bunun çok üstündedir.
+- **Dolu kümeste satın alma:** Bu alt sınır, birleşemeyen en üst seviye kümesin geri kalanını doldurduğunda yetmez: ör. Seviye 1–8'de 2'şer, Seviye 9'da 1 ve Seviye 10'da 33 tavukla kümes 50/50 doludur ve birleştirilecek bir şey yoktur (#529). Bu yüzden kümes doluyken ve birleştirme yapılamıyorken Satın Al düğmesi, birleşip yer açan **en az sayıda** Seviye 1 tavuğu birlikte alır ve hemen birleştirir; otomatik birleştirme olmasa da. Düğme bu sayıyı ve toplam fiyatı gösterir (ör. "Buy ×2"). Fiyat, o kadar tek tek alımın toplamıdır ve her biri alım sayacını (n) artırır; kümes hiçbir an 50'yi aşmaz. Çoğu zaman 1–3 tavuk yeter; en üst seviyenin son yerleri için daha fazlası gerekir, çünkü bir Seviye 10 tavuk 3^9 Seviye 1 tavuktan oluşur. Bu alımda 2 tavuk çıkma şansları uygulanmaz. Otomatik birleştirmeyle Maks düğmesi de aynı kuralla devam eder. Böylece yumurtası olan oyuncu kümesini her zaman en üst seviyeye kadar getirebilir.
 - **Neden sabit:** Birleştirme ücretsiz ve her zaman üretimi artırdığı için en iyi durumda kümeste her seviyeden en fazla 2 tavuk, yani yaklaşık 20 tavuk bulunur. Ek kapasite üretimi artırmaz; yalnızca elle oynayan oyuncunun daha büyük partilerle alıp daha seyrek birleştirmesini sağlar ve otomatik birleştirme açılınca bu işlevi de kalmaz. Bir kapasite yükseltmesi bu yüzden altın yumurtayı boşa harcatan bir tuzak olurdu.
 
 ### 3.5 Birleştirme (merge)
@@ -185,7 +192,9 @@ Bir seviyeye ulaşmak için gereken birleştirme sayısı: Seviye 5 için 40, Se
 - Otomatik birleştirme açıkken Maks, boş yer sayısıyla sınırlanmaz: yumurta yettiği sürece "al, birleştir, tekrar al" döngüsüyle devam eder.
 - Tavuk ve otomatik tıklayıcı fiyatları aynı formülü, ayrı tabanlarla kullanır:
 
-**Fiyat = taban × (1 + n)²**
+**Fiyat = taban × (1 + n)^2,1**
+
+Denge simülasyonu (PBI-03, #142) üssü 2'den 2,1'e, tavuk tabanını 4,35'ten 4,5'e yükseltti; aşağıdaki karşılaştırma tablosu ise eğrinin biçimini seçmek için, eski tabanla yapılan ilk kaba simülasyondan kalmadır.
 
 - n, bu turdaki alım sayısıdır ve prestijde sıfırlanır. Ölen tavuk n'yi düşürmez; "2 tane çıkma" yükseltmelerinden gelen fazladan birimler n'yi artırmaz.
 - Bu formülde toplu almanın basit bir kapalı formülü yoktur. Maks düğmesi kaç tane alınabileceğini küçük bir döngüyle ya da ikili aramayla hesaplar; alım sayısı en fazla birkaç on bin olduğu için hesap anında biter.
@@ -194,8 +203,8 @@ Bir seviyeye ulaşmak için gereken birleştirme sayısı: Seviye 5 için 40, Se
 
 | Birim | Taban (başlangıç değeri) |
 | --- | --- |
-| Seviye 1 tavuk | ~4,35 yumurta |
-| Seviye 1 otomatik tıklayıcı | ~43,5 yumurta (tavuğun 10 katı) |
+| Seviye 1 tavuk | 4,5 yumurta |
+| Seviye 1 otomatik tıklayıcı | 45 yumurta (tavuğun 10 katı) |
 
 **Neden bu eğri:** Her yeni seviye bir öncekinin 3 katı alım gerektirdiği için fiyat alım başına üstel artarsa maliyet üstelin de üstünde büyür. Sürüm 2–6'daki taban × 1,005ⁿ eğrisinde Seviye 6 toplam ~4.700 yumurtaya mal oluyordu (prestij ~7 dakikada geliyordu); Seviye 9 ~3 × 10¹⁷, Seviye 10 ~10⁴⁶ yumurtaya mal olduğu için üst seviyelere hiç ulaşılamıyordu. Dört eğri, her birinin tabanı ilk turda Seviye 6'ya 75 dakikada ulaşılacak şekilde ayarlanarak kaba bir simülasyonda karşılaştırıldı. Simülasyon sabit hızda tıklayan ve en akıllıca alımı yapan bir oyuncu varsayar, yükseltmeleri ve kritik vuruşları hesaba katmaz; "geç tur" 3x prestij çarpanı ve otomatik birleştirme demektir; "—" 6 saatte ulaşılamadığını gösterir.
 
@@ -204,9 +213,9 @@ Bir seviyeye ulaşmak için gereken birleştirme sayısı: Seviye 5 için 40, Se
 | taban × 1,005ⁿ (eski) | 7 dk / 14 dk / — | 3 dk / — / — | 5 |
 | taban × (1+n) | 75 dk / 2 sa / 3,3 sa | 40 dk / 44 dk / 48 dk | 17 |
 | taban × (1+n)^1,5 | 75 dk / 3,7 sa / — | 74 dk / 98 dk / 2,9 sa | 17 |
-| **taban × (1+n)²** | 75 dk / — / — | 2,9 sa / 5,6 sa / 22 sa | 17 |
+| taban × (1+n)² | 75 dk / — / — | 2,9 sa / 5,6 sa / 22 sa | 17 |
 
-Üs 2'de Seviye 7–8 prestij sonrası turların hedefi, Seviye 10 ise birkaç prestij gerektiren uzun vadeli bir hedef olur; prestij çarpanı büyüdükçe süreler kısalır. Simülasyon kaba olduğu için bu tablo eğrinin biçimini seçmeye yeter; kesin katsayıları asıl simülasyon belirler.
+Üs 2'de Seviye 7–8 prestij sonrası turların hedefi, Seviye 10 ise birkaç prestij gerektiren uzun vadeli bir hedef olur; prestij çarpanı büyüdükçe süreler kısalır. Simülasyon kaba olduğu için bu tablo eğrinin biçimini seçmeye yeter; kesin katsayıları asıl simülasyon belirledi (7.2).
 
 ### 3.7 Otomatik tıklayıcılar
 
@@ -220,7 +229,7 @@ Otomatik tıklayıcı belirli aralıklarla kümese kendiliğinden tıklar; oyunc
 | 4 | 3 × Seviye 3 | 64x |
 | 5 | 3 × Seviye 4 | 256x |
 
-- Otomatik tıklayıcılar kümesten ayrı yuvalarda tutulur. 25 yuva vardır ve bu sayı sabittir; yuva yükseltmesi yoktur. Yuvalar ekranda kümesi çevreleyen bir çemberin üzerinde, kümese bakacak şekilde gösterilir (bkz. 1, Ekran düzeni). Kilitlenmemek için gereken alt sınır 2 × 5 + 1 = 11'dir.
+- Otomatik tıklayıcılar kümesten ayrı yuvalarda tutulur. 25 yuva vardır ve bu sayı sabittir; yuva yükseltmesi yoktur. Yuvalar ekranda kümesi çevreleyen bir çemberin üzerinde, kümese bakacak şekilde gösterilir (bkz. 1, Ekran düzeni). Kilitlenmemek için gereken alt sınır 2 × 5 + 1 = 11'dir. Yuvalar dolu ve birleştirme yapılamıyorken (ör. Seviye 1–4'te 2'şer, Seviye 5'te 17 tıklayıcı; #526) kümesteki kural geçerlidir (3.4): Satın Al düğmesi birleşip yer açan en az sayıda Seviye 1 tıklayıcıyı birlikte alır ve birleştirir. Son Seviye 5 yerleri için bu sayı 54'e kadar çıkabilir (bir Seviye 5 tıklayıcı 81 Seviye 1'dir).
 - En üst seviye 5 olduğu için Seviye 5 tıklayıcılar birleşemez ve birikir; tur içinde tıklayıcı gücünün tavanı 25 × 256x'tir. İleride Seviye 6 tıklayıcı eklenirse bu tavan kendiliğinden yükselir.
 - Tıklama aralığı başlangıçta 10 saniyedir; kalıcı yükseltmeyle kademe başına 0,5 saniye kısalır ve 10 kademede en az 5 saniyeye iner.
 - Kendi kritik şansı, kritik çarpanı ve çift tıklama şansı vardır; hepsi altın yumurtayla geliştirilir.
@@ -267,33 +276,47 @@ Kalıcı yükseltmeler altın yumurtayla satın alınır ve prestijden sonra sil
 
 ### 4.1 Kalıcı yükseltme listesi
 
-Bütün yükseltmeler aynı fiyat kalıbını kullanır: **k. kademenin fiyatı = taban × 2^(k−1) altın yumurta.** Her yükseltmenin kendi tabanı ve bir en üst kademesi (tavanı) vardır. Tavansız yükseltme yoktur, çünkü altın yumurta geliri oyun boyunca büyür. "Simülasyon" yazan değerleri denge simülasyonu belirleyecek.
+Bütün yükseltmeler aynı fiyat kalıbını kullanır: **k. kademenin fiyatı = taban × 2^(k−1) altın yumurta.** Her yükseltmenin kendi tabanı ve bir en üst kademesi (tavanı) vardır. Tavansız yükseltme yoktur, çünkü altın yumurta geliri oyun boyunca büyür.
 
-| Alan | Yükseltme | Başlangıç → tavan |
-| --- | --- | --- |
-| Elle tıklama | Kritik şansı artırma | Simülasyon |
-| Elle tıklama | Kritik çarpanı artırma | Simülasyon |
-| Elle tıklama | Çift tıklama şansı artırma | Simülasyon |
-| Elle tıklama | Çarpan barı üst limiti | 2x, kademe başına +0,1x → simülasyon |
-| Otomatik tıklayıcı | Tıklama aralığını kısaltma | 10 sn → 5 sn, kademe başına −0,5 sn (10 kademe) |
-| Otomatik tıklayıcı | Kritik şansı artırma | Simülasyon |
-| Otomatik tıklayıcı | Kritik çarpanı artırma | Simülasyon |
-| Otomatik tıklayıcı | Çift tıklama şansı artırma | Simülasyon |
-| Satın alma | Tek satın almada 2 tavuk çıkma şansı | Simülasyon |
-| Satın alma | Tek satın almada 2 otomatik tıklayıcı çıkma şansı | Simülasyon |
-| Satın alma | Tavuk taban fiyatında indirim | Simülasyon |
-| Satın alma | Otomatik tıklayıcı taban fiyatında indirim | Simülasyon |
-| Birleştirme | Tavuk birleştirmede 2 tavuk çıkma şansı | Simülasyon |
-| Birleştirme | Otomatik tıklayıcı birleştirmede 2 tane çıkma şansı | Simülasyon |
-| Birleştirme | Tavuklar için otomatik birleştirme | Tek kademe (açılır) |
-| Birleştirme | Otomatik tıklayıcılar için otomatik birleştirme | Tek kademe (açılır) |
-| Çevrimdışı | Çevrimdışı kazanç süre limitini artırma | 4 sa → 12 sa, kademe başına +1 sa (8 kademe) |
+| Alan | Yükseltme | Başlangıç → tavan | Taban fiyat (altın yumurta) |
+| --- | --- | --- | --- |
+| Elle tıklama | Kritik şansı artırma | %5 → %15, kademe başına +%1 (10 kademe) | 2 |
+| Elle tıklama | Kritik çarpanı artırma | 3x → 8x, kademe başına +0,5x (10 kademe) | 4 |
+| Elle tıklama | Çift tıklama şansı artırma | %2 → %12, kademe başına +%1 (10 kademe) | 4 |
+| Elle tıklama | Çarpan barı üst limiti | 2x → 3x, kademe başına +0,1x (10 kademe) | 2 |
+| Otomatik tıklayıcı | Tıklama aralığını kısaltma | 10 sn → 5 sn, kademe başına −0,5 sn (10 kademe) | 4 |
+| Otomatik tıklayıcı | Kritik şansı artırma | %5 → %15, kademe başına +%1 (10 kademe) | 2 |
+| Otomatik tıklayıcı | Kritik çarpanı artırma | 3x → 8x, kademe başına +0,5x (10 kademe) | 4 |
+| Otomatik tıklayıcı | Çift tıklama şansı artırma | %2 → %12, kademe başına +%1 (10 kademe) | 4 |
+| Satın alma | Tek satın almada 2 tavuk çıkma şansı | %0 → %20, kademe başına +%2 (10 kademe) | 8 |
+| Satın alma | Tek satın almada 2 otomatik tıklayıcı çıkma şansı | %0 → %20, kademe başına +%2 (10 kademe) | 8 |
+| Satın alma | Tavuk taban fiyatında indirim | taban fiyattan %0 → %20 indirim, kademe başına %2 (10 kademe) | 8 |
+| Satın alma | Otomatik tıklayıcı taban fiyatında indirim | taban fiyattan %0 → %20 indirim, kademe başına %2 (10 kademe) | 8 |
+| Birleştirme | Tavuk birleştirmede 2 tavuk çıkma şansı | %0 → %10, kademe başına +%1 (10 kademe) | 16 |
+| Birleştirme | Otomatik tıklayıcı birleştirmede 2 tane çıkma şansı | %0 → %10, kademe başına +%1 (10 kademe) | 16 |
+| Birleştirme | Tavuklar için otomatik birleştirme | Tek kademe (açılır) | 2.000 |
+| Birleştirme | Otomatik tıklayıcılar için otomatik birleştirme | Tek kademe (açılır) | 4.000 |
+| Çevrimdışı | Çevrimdışı kazanç süre limitini artırma | 4 sa → 12 sa, kademe başına +1 sa (8 kademe) | 8 |
+
+Değerler denge simülasyonundan gelir (PBI-03, #142) ve `packages/shared/src/data/upgrades.ts` dosyasındadır. Bütün yükseltmeleri sonuna kadar almak ~100.000 altın yumurtaya mal olur; bu, başarımlar hesaba katılmadan yaklaşık oyuncu seviyesi 17'ye denk gelir.
 
 Toplam 17 yükseltme vardır. "Altın yumurta düşme şansını artırma" yükseltmesi altın yumurta artık tıklamadan düşmediği için; kümes kapasitesi ve tıklayıcı yuvası yükseltmeleri ise kapasiteler sabitlendiği için (3.4, 3.7) listeden çıkarıldı.
 
+#### Geç oyun dalları (#538)
+
+İlk 17 yükseltmenin toplam 150 kademesi tamamlanınca üç ek dal açılır. Önceki fiyatlar ve etkiler değişmez. Her yeni dal 6 kademelidir; toplam ilerleme 168 kademeye çıkar. Yeni dallar altın yumurta harcar, prestijde korunur ve süre kilidi içermez.
+
+| Kimlik | Etki / kademe | Kademe sayısı | Taban maliyet (altın yumurta) |
+| --- | --- | --- | --- |
+| lateManualCritMultiplier | Elle tıklama kritik çarpanına +0,5 | 6 | 4.294.967.296 |
+| lateClickerCritMultiplier | Otomatik kritik çarpanına +0,5 | 6 | 8.589.934.592 |
+| lateComboCap | Kombo tavanına +0,1 | 6 | 17.179.869.184 |
+
+Mevcut k. kademe fiyatı = taban × 2^(k−1) kuralı uygulanır. Böylece tam tavanlar elle/otomatik kritik için ×11 ve kombo için ×3,6 olur. Sayıların tek çalışma kaynağı packages/shared/src/data/upgrades.ts; kilit, satın alma ve etkiler packages/shared/src/upgrades.ts içindedir. Kayıt biçimi değişmez: schemaVersion 1 içindeki upgrades sözlüğüne yeni kimlikler eklenir; eski kayıtlarda bulunmayanlar sıfırdır. Hatalı kilit/kademe kayıtları kabul edilir ve işaretlenir, kilitli faydalar uygulanmaz. Ayrıntılar: [ADR 0007](decisions/0007-late-game-upgrades.md).
+
 ### 4.2 Prestij
 
-**Koşul:** Oyuncu bu turda en az bir kez Seviye 6 tavuğa ulaşmış olmalıdır (243 Seviye 1 alım, 121 birleştirme basışı). Seviye 6 tavuk daha sonra bir yem yüzünden ölse bile koşul sağlanmış sayılır. İlk prestij aktif oyunla 60–90 dakikada mümkün olmalıdır; aksi hâlde test eden öğrenciler ve sunumdaki jüri prestiji göremez. Süreyi fiyat eğrisi üzerinden simülasyon ayarlar. Seviye 7–8 prestij sonrası turların, Seviye 10 ise birkaç prestijden sonraki turların hedefidir (3.6).
+**Koşul:** Oyuncu bu turda en az bir kez Seviye 6 tavuğa ulaşmış olmalıdır (243 Seviye 1 alım, 121 birleştirme basışı). Seviye 6 tavuk daha sonra bir yem yüzünden ölse bile koşul sağlanmış sayılır. İlk prestij aktif oyunla 60–90 dakikada mümkün olmalıdır; aksi hâlde test eden öğrenciler ve sunumdaki jüri prestiji göremez. Süre fiyat eğrisiyle ayarlandı; simülasyonda ilk prestij ~72 dakikada gelir (7.2). Seviye 7–8 prestij sonrası turların, Seviye 10 ise birkaç prestijden sonraki turların hedefidir (3.6).
 
 **Puan:** Prestij puanı turun yumurtasından değil, tüm zamanların yumurtasından (XP) hesaplanır:
 
@@ -301,19 +324,19 @@ Toplam 17 yükseltme vardır. "Altın yumurta düşme şansını artırma" yüks
 P_{\text{toplam}} = \left\lfloor 10 \times \sqrt{\text{XP} / E_{\text{min}}} \right\rfloor
 ```
 
-Prestij yapıldığında oyuncu **P_toplam − (daha önce aldığı puanlar)** kadar yeni puan kazanır. E_min, Seviye 6'ya ilk kez ulaşıldığı andaki tipik toplam yumurtadır ve değerini simülasyon belirler.
+Prestij yapıldığında oyuncu **P_toplam − (daha önce aldığı puanlar)** kadar yeni puan kazanır. E_min, Seviye 6'ya ilk kez ulaşıldığı andaki tipik toplam yumurtadır; simülasyonla E_min = 6 × 10⁷ seçildi.
 
-**Bonus:** Her puan tıklama değerine kalıcı olarak +%10 ekler: **prestij çarpanı = 1 + 0,1 × toplam puan.**
+**Bonus:** Her puan tıklama değerine kalıcı olarak +%7,5 ekler: **prestij çarpanı = 1 + 0,075 × toplam puan.** Simülasyon (#142) puan başına bonusu %10'dan %7,5'e indirdi; böylece sonraki turlar önceki prestij noktasına önceki sürenin üçte biri ile yarısı arasında ulaşır.
 
 Bu formülün sonuçları:
 
-- İlk prestijde XP ≈ E_min olduğu için oyuncu 10 puan alır ve çarpan 2x olur.
+- İlk prestijde XP ≈ E_min olduğu için oyuncu 10 puan alır ve çarpan 1,75x olur.
 - 10 puan daha kazanmak için tüm zamanların yumurtasının 4 katına çıkması gerekir. Kısa turlar neredeyse hiç puan getirmez; bu da prestij spam'ini (dakikalık turlarla sürekli prestij yapmayı) kendiliğinden engeller.
 - Ayrı bir sayaç gerekmez; puan zaten tutulan XP'den hesaplanır.
 
 **Arayüz:** Prestij düğmesinde "Şimdi prestij yaparsan +X puan" yazar. X sıfırsa düğme pasiftir.
 
-**Ayar hedefi:** Prestijden sonraki tur, bir önceki prestij noktasına önceki sürenin yaklaşık üçte biri ile yarısı arasında ulaşmalıdır. Puan başına bonus (%10) bu hedefe göre artırılıp azaltılır.
+**Ayar hedefi:** Prestijden sonraki tur, bir önceki prestij noktasına önceki sürenin yaklaşık üçte biri ile yarısı arasında ulaşmalıdır. Puan başına bonus (%7,5) bu hedefe göre artırılıp azaltılır.
 
 ### 4.3 Prestijde ne sıfırlanır?
 
@@ -329,6 +352,10 @@ Bu formülün sonuçları:
 | Oyuncu seviyesi ve XP | Kalır |
 | Prestij puanı | Kalır, her prestijde artar |
 | Başarımlar ve tüm zamanlar sayaçları | Kalır |
+
+### 4.4 Kozmetik kümes süslemeleri (#539)
+
+İsteğe bağlı üç statik kümes çerçevesi: Meadow Garland (68.719.476.736 altın yumurta), Twilight Lanterns (274.877.906.944), Royal Coop (1.099.511.627.776). Mevcut 168 oyun yükseltmesi tamamlanınca satın alınabilir; önizleme her zaman açıktır. Her ürün bir kez alınır, yalnızca biri kuşanılır; değiştirme/çıkarma ücretsizdir. Üretim veya istatistik bonusu vermez, oyun ilerlemesi için gerekli değildir. Sahiplik ve seçim prestij/kayıt/hesap değişimlerinde korunur. İlk sürüm yalnızca kümes çerçevelerini içerir; tavuk skinleri ve profil çerçeveleri ertelenmiştir. Katalog ve kayıt stratejisi: [ADR 0008](decisions/0008-golden-egg-cosmetics.md). Kozmetik koleksiyon süresi oyun yükseltme süresinden ayrıdır ve #540 kapsamında ölçülecektir.
 
 ## 5. Oyuncu Seviyesi ve Çevrimdışı İlerleme
 
@@ -351,7 +378,7 @@ Oyuncu seviyesi prestijden etkilenmeyen uzun vadeli ilerlemedir ve altın yumurt
 | 15 | ~1,6 B | 16.384 |
 | 20 | ~387 B | 524.288 |
 
-Ödüller ikiye katlanırken yükseltme fiyatları da kademe başına ikiye katlanır; bu yüzden seviye atladıkça hep bir sonraki kademeye yetecek kadar altın yumurta gelir. Eşikler 3 kat, ödüller 2 kat arttığı için altın yumurta geliri XP'nin yaklaşık 0,63'üncü kuvvetiyle büyür: yumurta 1.000 kat artınca altın yumurta yaklaşık 78 kat artar, yani ekonomi patlamaz. Bütün yükseltmeleri sonuna kadar almak uzun vadeli ama ulaşılabilir bir son hedef olmalıdır. Sürüm 2'deki kaba tahmin yaklaşık Seviye 18'di; iki yükseltme kaldırılıp iki tek kademeli yükseltme eklendiği için bu değeri simülasyon yeniden hesaplayacak. XP çarpanını (3) simülasyon ayarlar.
+Ödüller ikiye katlanırken yükseltme fiyatları da kademe başına ikiye katlanır; bu yüzden seviye atladıkça hep bir sonraki kademeye yetecek kadar altın yumurta gelir. Eşikler 3 kat, ödüller 2 kat arttığı için altın yumurta geliri XP'nin yaklaşık 0,63'üncü kuvvetiyle büyür: yumurta 1.000 kat artınca altın yumurta yaklaşık 78 kat artar, yani ekonomi patlamaz. Bütün yükseltmeleri sonuna kadar almak uzun vadeli ama ulaşılabilir bir son hedef olmalıdır. Sürüm 2'deki kaba tahmin yaklaşık Seviye 18'di; iki yükseltme kaldırılıp iki tek kademeli yükseltme eklendiği için simülasyon bu değeri yaklaşık Seviye 17 olarak hesapladı (başarımlar sayılmadan, 4.1). XP çarpanı 3 olarak kaldı.
 
 **Sıralama tablosu:** Tabloda oyuncu seviyesi gösterilir, sıralama toplam XP'ye göre yapılır. Bu, "seviyeye göre sırala, eşitlikte XP'ye bak" kuralıyla aynı sonucu verir ve tek bir sorguyla çalışır. İşaretli hesaplar tabloda görünmez (bkz. 6.2).
 
@@ -474,7 +501,7 @@ Yığın TypeScript ile tarayıcı oyunu, Node.js sunucusu ve PostgreSQL veritab
 | İstemci | TypeScript + bir oyun kütüphanesi (ör. Phaser) kümes ve tıklayıcı halkası için; üst çubuk, panel ve pencereler HTML/CSS. Tarayıcıda ve telefonda PWA olarak oynanır |
 | Sunucu | Node.js (TypeScript) |
 | Veritabanı | PostgreSQL |
-| Barındırma | Görev 1'de seçilecek (bkz. 9); bir alan adı alınacak |
+| Barındırma | Render: oyun statik site, API Docker web servisi (Frankfurt); veritabanı Neon PostgreSQL (Frankfurt); hepsi ücretsiz planda, API boşta uyuyabilir ([ADR 0002](decisions/0002-hosting.md)). Alan adı yayına bırakıldı (PBI-51) |
 | Ses | Efektler ve müzik; yalnızca açıkça serbest lisanslı (ör. CC0) kaynaklar, kaynak ve lisans listesiyle |
 
 **Ortak formül modülü:** Sunucu, çevrimdışı kazancı, makullük sınırını, altın yumurta bakiyesini ve prestij puanını oyunun formülleriyle birebir aynı şekilde hesaplamak zorunda. Bu yüzden bütün oyun formülleri (üretim, fiyat, XP, prestij, çevrimdışı) TypeScript ile tek bir ortak modülde bir kez yazılır; istemci, sunucu ve denge simülasyonu aynı modülü kullanır. Node.js seçiminin ana gerekçesi budur.
@@ -494,18 +521,20 @@ Küçük bir program oyun ekonomisini simüle eder; amaç oyunun ne çok hızlı
 
 | Parametre | Başlangıç değeri | Bölüm |
 | --- | --- | --- |
-| Tavuk fiyatı tabanı | ~4,35 yumurta | 3.6 |
-| Tıklayıcı fiyatı tabanı | ~43,5 yumurta | 3.6 |
-| Fiyat eğrisinin üssü | 2 | 3.6 |
+| Tavuk fiyatı tabanı | 4,5 yumurta | 3.6 |
+| Tıklayıcı fiyatı tabanı | 45 yumurta | 3.6 |
+| Fiyat eğrisinin üssü | 2,1 | 3.6 |
 | Elle tıklama sınırı | saniyede 20 | 3.1 |
-| Kritik ve çift tıklama başlangıç şansları, kritik çarpanı | Belirlenecek | 3.1 |
-| Kombo dolma ve düşme hızı, kombo tavanı | 2x başlangıç, tavan belirlenecek | 3.2 |
+| Kritik ve çift tıklama başlangıç şansları, kritik çarpanı | Kritik %5 × 3, çift tıklama %2 (elle ve otomatik tıklayıcı için aynı) | 3.1 |
+| Kombo dolma ve düşme hızı, kombo tavanı | Tıklama başına +0,05, saniyede −0,2; 2x başlangıç, 3x tavan (10 kademe) | 3.2 |
 | Yem fiyatları, olasılıkları ve bekleme süresi | 3.8'deki tablo; 3 dk | 3.8 |
-| Kalıcı yükseltme tabanları ve tavanları | Belirlenecek | 4.1 |
-| Otomatik birleştirme yükseltmelerinin fiyatı | Tavuk için: ilk prestij civarında alınabilir | 3.5, 4.1 |
-| E_min | Belirlenecek | 4.2 |
-| Prestij puanı başına bonus | %10 | 4.2 |
+| Kalıcı yükseltme tabanları ve tavanları | 4.1'deki tablo | 4.1 |
+| Otomatik birleştirme yükseltmelerinin fiyatı | Tavuk 2.000, tıklayıcı 4.000 altın yumurta (tavuk otomatik birleştirmesi ilk turun ~47. dakikasında alınır) | 3.5, 4.1 |
+| E_min | 6 × 10⁷ yumurta | 4.2 |
+| Prestij puanı başına bonus | %7,5 | 4.2 |
 | XP eşik çarpanı | 3 | 5.1 |
+
+Değerler PBI-03 denge simülasyonuyla (#142) seçildi ve `packages/shared/src/data/` altındaki dosyalarda tutulur; test çalıştırması: `docs/tests/runs/2026-11-14-PBI-03.md`. Simüle edilen oyuncu saniyede 5 kez tıklar, birleştirme düğmesine saniyede 1 kez basar, altın yumurtayı sabit bir öncelik listesine harcar ve prestijle puanını en az ikiye katlayabileceği ilk anda prestij yapar. Bu oyuncuyla ilk prestij ~72 dakikada gelir ve sonraki turlar önceki prestij noktasına önceki sürenin 0,36–0,46'sı kadar sürede ulaşır (tek tohum; diğer tohumlarda 0,26–0,62).
 
 **Hedefler:**
 
@@ -513,14 +542,16 @@ Küçük bir program oyun ekonomisini simüle eder; amaç oyunun ne çok hızlı
 - İlk prestij aktif oyunla 60–90 dakikada.
 - Prestijden sonraki tur, bir önceki prestij noktasına önceki sürenin üçte biri ile yarısı arasında ulaşsın.
 - Seviye 7–8 prestij sonrası turlarda, Seviye 10 birkaç prestijden sonra ulaşılabilir olsun.
-- Bütün yükseltmelerin sonuna kadar alınması uzun vadeli bir hedef olarak kalsın (gereken oyuncu seviyesi yeniden hesaplanacak).
-- Kümes hiçbir durumda kilitlenmesin (3.4).
+- Bütün yükseltmelerin sonuna kadar alınması uzun vadeli bir hedef olarak kalsın (başarımlar sayılmadan yaklaşık oyuncu seviyesi 17, 4.1).
+- Kümes ve tıklayıcı yuvaları hiçbir durumda kilitlenmesin (3.4, 3.7): dolu ve birleştirilemez durumda yumurtası olan oyuncu her zaman birleşip yer açan bir alım yapabilmeli. Simülasyonun kilitlenme kontrolü ikisine de bakar.
 
 **Modellenmesi gerekenler:**
 
 - Otomatik birleştirme açılmadan önce asıl sınırlayıcı yumurta değil, oyuncunun düğmeye basma hızıdır. Her birleştirme basışı tek bir üçlüyü birleştirdiği için simülasyon bu dönemde saniyedeki basış sayısını sınırlamalı; otomatik birleştirme açıldıktan sonra bu sınır kalkar.
 - Elle tıklama hızı varsayımı (ör. saniyede 5) ile otomatik tıklayıcıların katkısı ayrı ayrı izlenmelidir.
 - Fiyat eğrisinin üssü ve tabanı sonucu güçlü biçimde etkiler (3.6). Simülasyon bunları küçük adımlarla taramalıdır.
+
+Geç oyun ölçümü (#538): aynı referans oyuncu ve 1–3 tohumlarında ilk 150 kademe 2,70–2,75 saatte, genişletilmiş 168 kademe 15,17–15,29 saatte tamamlanır. İlk prestij 71,5–72,3 dakika olarak kalır. Bu ölçüm yalnızca ideal/aktif simülasyon içindir; gündelik oyuncu hedefi, kozmetik harcama politikası ve nihai TARGETS onayı #540 kapsamında açıktır. Rapor: [538 simülasyonu](tests/runs/2026-12-13-538-simulation.json).
 
 ### 7.3 İstemci–sunucu sözleşmesi (ilk taslak)
 
@@ -557,7 +588,7 @@ Proje 6 kişilik bir ekiple, 5 görevde yaklaşık 12 haftada tamamlanacak. Gör
 | --- | --- | --- | --- | --- |
 | 1 | Fikri netleştirme, planlama, simülasyon ve prototip | \~2 hafta | Ortak formül modülü ve birim testleri; formüllerin simülasyonla ayarlanması (7.2); API sözleşmesi ve kayıt şemasının kesinleşmesi (7.3); barındırma servisinin seçimi; alan adının alınması; repo düzeni ve dal kullanım kuralları; görev dağılımı. **Görevin sonunda:** tıklama, Seviye 1 satın alma, satır başına birleştirme ve prestijden oluşan sade, oynanabilir bir prototip (sunucusuz, grafiksiz) 3–5 kişiye 20'şer dakika oynatılır; ekip yalnızca izler ve not alır (nerede sıkılıyorlar, nerede takılıyorlar, ilk prestij kaç dakika sürüyor). | Simülasyonun, prototipin ya da API sözleşmesinin geç bitmesi Görev 2 ve 3'ü bekletir; 2 kişi prototipe, diğerleri simülasyon, sözleşme ve planlamaya ayrılabilir. |
 | 2 | Oyun mekaniği | \~3 hafta | Tıklama, kombo, kritik ve çift tıklama, elle tıklama sınırı, tavuklar ve tıklayıcılar, ×1 / Maks satın alma, elle ve otomatik birleştirme, kalıcı yükseltmeler, oyuncu seviyesi, XP ve seviye ödülleri, prestijin mantığı, büyük sayıların gösterimi; yemler (düşük öncelik) | Ekipteki ön bilgi düzeyleri farklı; fiyat ve formüllerin dengelenmesi gerekiyor. |
-| 3 | Sunucu, hesaplar ve sosyal özellikler | \~4 hafta | **İlk hafta:** sunucu ve veritabanının alan adı ve HTTPS ile gerçek bir adreste çalışır hâle getirilmesi (PWA, Google girişi ve güvenli çerezler HTTPS gerektirir). Ardından: giriş sistemi (Google OAuth yapılandırması dahil) ve e-postayla parola sıfırlama, misafir akışı, bulut kayıt, çevrimdışı hesap, makullük kontrolü ve işaretleme, altın yumurta ve prestij doğrulaması, sıralama tablosu, arkadaşlar (kesilebilir), gizlilik metinleri ve hesap silme | Hile kontrolünün dürüst oyuncuları yanlışlıkla işaretlemesi; aynı anda iki cihazda oynama. |
+| 3 | Sunucu, hesaplar ve sosyal özellikler | \~4 hafta | **İlk hafta:** sunucu ve veritabanının HTTPS ile gerçek bir adreste çalışır hâle getirilmesi; alan adı yayına ertelendi (PBI-51), o zamana kadar adres `chicknclick.onrender.com` (PWA, Google girişi ve güvenli çerezler HTTPS gerektirir). Ardından: giriş sistemi (Google OAuth yapılandırması dahil) ve e-postayla parola sıfırlama, misafir akışı, bulut kayıt, çevrimdışı hesap, makullük kontrolü ve işaretleme, altın yumurta ve prestij doğrulaması, sıralama tablosu, arkadaşlar (kesilebilir), gizlilik metinleri ve hesap silme | Hile kontrolünün dürüst oyuncuları yanlışlıkla işaretlemesi; aynı anda iki cihazda oynama. |
 | 4 | Arayüz, grafikler, prestij ve başarımlar | \~2 hafta | Yan ve alt panel düzenleri, üst bilgi çubuğu, kare çitli kümes ve tavukların yerleşimi, kümesi çevreleyen tıklayıcı halkası, tek temel görselden renk, boyut ve aksesuarla seviye görselleri, satın alma ve birleştirme düğmeleri, kritik vuruş animasyonu, bağlamsal ipuçları, ses efektleri ve müzik, ayarlar menüsü, PWA (manifest, service worker), prestij ekranı, dönüş özeti, başarımlar | Ekipte grafik tasarımcı yok; ücretsiz görsel, ses ve müziklerin lisanslarına dikkat edilmeli (kaynak ve lisans listesi tutulur); her seviye kümeste ayırt edilebilmeli. |
 | 5 | Test, yayın ve sunum | \~2 hafta | Test, başka öğrencilere oynatma, 50 tavuğun telefonda ayırt edilebilirliği, işaretleme günlüklerinin incelenmesi, hata düzeltme, yayına alma, final sunumu | Hatalar geç fark edilir; dönem sonunda zaman daralır. |
 
@@ -574,10 +605,10 @@ Proje 6 kişilik bir ekiple, 5 görevde yaklaşık 12 haftada tamamlanacak. Gör
 - [x] Tavuk üretimi p(L) = 4^(L−1), 10 seviye (3.3).
 - [x] Kümes 50 yerde sabit, kare bir çitle çevrili; kapasite yükseltmesi yok (3.4).
 - [x] Otomatik tıklayıcı: 3'lü birleştirme, güç 4^(L−1), 5 seviye, 25 sabit yuva, aralık 10 → 5 sn (3.7).
-- [x] Fiyat eğrisi: taban × (1 + n)², n bu turdaki alım sayısı; tıklayıcı tabanı tavuğun 10 katı (3.6).
+- [x] Fiyat eğrisi: taban × (1 + n)^2,1 (tavuk 4,5, tıklayıcı 45), n bu turdaki alım sayısı; tıklayıcı tabanı tavuğun 10 katı (3.6).
 - [x] Altın yumurta yalnızca seviye ve başarım ödülüdür; yükseltme fiyatları taban × 2^(k−1); her yükseltmenin tavanı vardır (2, 4.1).
 - [x] Yemler: 3 risk yemi (20 / 80 / 210 sn R, ortalama kazançları eşitlenmiş), her yemden sonra 3 dakika bekleme, rastgele tavuk ölümü, son tavuk ölmez, düşük öncelik (3.8).
-- [x] Prestij: bu turda Seviye 6, puan tüm zamanların XP'sinden, puan başına +%10 (4.2).
+- [x] Prestij: bu turda Seviye 6, puan tüm zamanların XP'sinden, puan başına +%7,5 (4.2).
 - [x] Oyuncu seviyesi: eşik 1.000 × 3^(L−1), ödül 2^(L−1) altın yumurta (5.1).
 - [x] Çevrimdışı: %100 verim, 4 → 12 saat, 1'er saatlik 8 kademe (5.2).
 - [x] Misafir hesap akışı, e-postayla parola sıfırlama, 90 günlük misafir temizliği, kullanıcı adı kuralları (a–z, 0–9, _), PWA (6.1).
@@ -597,14 +628,14 @@ Proje 6 kişilik bir ekiple, 5 görevde yaklaşık 12 haftada tamamlanacak. Gör
 - [x] Karar derinliğinin az olması kabul edildi; prototip testinde yeniden değerlendirilecek (3.5).
 - [x] API sözleşmesi ve kayıt şeması Görev 1'in çıktısı; ilk taslak 7.3'te (7.3, 8).
 - [x] Kombo çarpanı bar doluluğuyla doğrusal; fiyatlar yukarı yuvarlanır; yem bekleme süresi gerçek saatle işler; "Ev Dolu" bilinçli bir meydan okuma (3.2, 3.6, 3.8, 6.3).
+- [x] Barındırma: oyun ve API Render'da, veritabanı Neon'da, hepsi ücretsiz planda; API'nin boşta uyuması kabul edildi ([ADR 0002](decisions/0002-hosting.md), 7).
+- [x] Kayıt şeması ve API sözleşmesi kesinleşti: kayıt belgesi `packages/shared` içinde sürümlü bir tip, bütün uç noktalar [docs/api.md](api.md) dosyasında; kayıt veritabanında hesap başına tek bir `jsonb` belgesi ve sıralama için ayrı bir `xp` sütunu olarak saklanır ([ADR 0001](decisions/0001-save-storage.md), 7.3).
 
 ### Açık sorular
 
-- [ ] Kayıt şemasının ve API sözleşmesinin kesinleşmesi; kaydın veritabanında nasıl saklanacağı (ör. tek bir JSON belgesi `jsonb` sütununda + sıralama için ayrı XP sütunu) (7.3, Görev 1).
-- [ ] Simülasyonun belirleyeceği katsayılar (7.2).
+- [x] Simülasyonun belirlediği katsayılar (7.2, #142).
 - [ ] Tavukların kümesteki yerleşimi (3.4, Görev 4).
-- [ ] Barındırma servisi (Görev 1). Kriterler: HTTPS, Node.js ve PostgreSQL desteği, sıfır ya da çok düşük maliyet, sunucunun boşta uyuyup uyumadığı (uyuyan servislerde ilk istek gecikir).
-- [ ] Alan adının kendisi (Görev 1).
+- [ ] Alan adının kendisi (ertelendi; PBI-51).
 - [ ] Müzik ve ses efekti kaynakları (Görev 4).
 
 ### Sonraki sürüm fikirleri

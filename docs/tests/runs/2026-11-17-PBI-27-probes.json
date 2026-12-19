@@ -1,0 +1,30 @@
+[
+  {
+    "date": "Tue, 17 Nov 2026 15:41:38 GMT",
+    "status": 200,
+    "body": "{\"status\":\"ok\",\"uptimeSeconds\":14}",
+    "path": "/api/health",
+    "method": "GET"
+  },
+  {
+    "date": "Tue, 17 Nov 2026 15:41:39 GMT",
+    "status": 200,
+    "body": "{\"status\":\"ok\"}",
+    "path": "/api/health/db",
+    "method": "GET"
+  },
+  {
+    "date": "Tue, 17 Nov 2026 15:41:40 GMT",
+    "status": 404,
+    "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"No such route.\"}}",
+    "path": "/api/auth/password-reset",
+    "method": "POST"
+  },
+  {
+    "date": "Tue, 17 Nov 2026 15:41:41 GMT",
+    "status": 404,
+    "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"No such route.\"}}",
+    "path": "/api/auth/password-reset/confirm",
+    "method": "POST"
+  }
+]

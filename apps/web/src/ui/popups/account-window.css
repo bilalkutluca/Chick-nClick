@@ -1,0 +1,67 @@
+/* "Save your account" (PBI-34): the form and the choice after a conflict, in the tokens of the window kit. */
+.paccount {
+  display: grid;
+  gap: calc(var(--px) * 4);
+}
+
+.paccount__field {
+  display: grid;
+  gap: calc(var(--px) * 1);
+}
+
+.paccount__field input {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: var(--inset);
+  color: var(--text);
+  border: var(--px) solid var(--outline);
+  border-radius: 0;
+}
+
+.paccount__field input:focus-visible {
+  outline: calc(var(--px) * 1) dashed var(--gold);
+  outline-offset: calc(var(--px) * 1);
+}
+
+.paccount__field input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.paccount__error {
+  margin: 0;
+  color: var(--red);
+}
+
+/* The two choices of a conflict: a button, and under it what happens to the other game */
+.paccount__choice {
+  display: grid;
+  gap: calc(var(--px) * 2);
+}
+
+.paccount__choice p {
+  margin: 0 0 calc(var(--px) * 3);
+}
+
+/* "Log in" (PBI-43) */
+.plogin__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--px) * 3);
+  min-height: calc(var(--px) * 8);
+}
+
+.plogin__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.plogin__create {
+  margin: calc(var(--px) * 2) 0 0;
+  text-align: center;
+}
